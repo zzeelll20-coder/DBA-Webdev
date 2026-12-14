@@ -28,8 +28,11 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AppState>(() => libraryService.getState());
   const [snowEnabled, setSnowEnabled] = useState(true);
   const [lightsMode, setLightsMode] = useState<LightsMode>('twinkle');
+  const INITIAL_TRACKS = ['jingle-bells', 'silent-night', 'we-wish-you', 'deck-the-halls', 'alex-crichton'];
   const [musicPlaying, setMusicPlaying] = useState(true);
-  const [musicTrackId, setMusicTrackId] = useState('jingle-bells');
+  const [musicTrackId, setMusicTrackId] = useState(
+    () => INITIAL_TRACKS[Math.floor(Math.random() * INITIAL_TRACKS.length)]
+  );
   const [musicVolume, setMusicVolume] = useState(45);
 
   useEffect(() => {

@@ -104,7 +104,7 @@ const TRACKS = [
 ];
 
 export function PersistentMusicPlayer() {
-  const { musicPlaying, musicTrackId, musicVolume } = useLibrary();
+  const { musicPlaying, musicTrackId, setMusicTrackId, musicVolume } = useLibrary();
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const currentTrack = TRACKS.find((t) => t.id === musicTrackId) || TRACKS[0];
 
@@ -136,11 +136,38 @@ export function PersistentMusicPlayer() {
     return () => window.removeEventListener('pointerdown', unlock);
   }, [musicPlaying, musicVolume]);
 
+  // Listen for YouTube player state === 0 (ended) and shuffle to a different track
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (typeof e.data !== 'string') return;
+      try {
+        const msg = JSON.parse(e.data);
+        if (msg.event === 'onStateChange' && msg.info === 0) {
+          const others = TRACKS.filter((t) => t.id !== musicTrackId);
+          const next = others[Math.floor(Math.random() * others.length)] || TRACKS[0];
+          setMusicTrackId(next.id);
+        }
+      } catch {
+        // ignore non-JSON messages
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [musicTrackId, setMusicTrackId]);
+
+  const registerListener = () => {
+    iframeRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: 'listening' }),
+      '*'
+    );
+  };
+
   return (
     <iframe
       ref={iframeRef}
       key={currentTrack.videoId}
-      src={`https://www.youtube.com/embed/${currentTrack.videoId}?enablejsapi=1&autoplay=1&start=${currentTrack.start}&loop=1&playlist=${currentTrack.videoId}`}
+      onLoad={registerListener}
+      src={`https://www.youtube.com/embed/${currentTrack.videoId}?enablejsapi=1&autoplay=1&start=${currentTrack.start}`}
       title={currentTrack.label}
       allow="autoplay; encrypted-media"
       className="pointer-events-none fixed -bottom-10 -right-10 h-1 w-1 opacity-0"
