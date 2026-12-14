@@ -166,13 +166,13 @@ INSERT INTO fines (fine_ref, loan_id, member_id, book_id, days_late, amount_php,
 ('F-2041', 2, 1, 4, 3, 30.00, 'Unpaid', '2026-12-12'),
 ('F-1988', 8, 1, 3, 3, 30.00, 'Paid', '2026-11-20'),
 ('F-2042', 3, 2, 3, 5, 50.00, 'Unpaid', '2026-12-12'),
-('F-2035', 8, 6, 10, 2, 20.00, 'Unpaid', '2026-12-06');
+('F-2035', 8, 5, 10, 2, 20.00, 'Unpaid', '2026-12-06');
 
 INSERT INTO donations (donation_id, donor_id, submitted_date, status, notes, reviewer_notes) VALUES
-('D-018', 7, '2026-12-10', 'Pending', 'Used undergraduate STEM textbooks.', NULL),
-('D-017', 8, '2026-12-08', 'Pending', 'Alumni book drive batch #2.', NULL),
-('D-014', 7, '2026-12-01', 'Approved', 'Clean copies for CS & Math shelves.', 'All 4 copies inspected and shelved.'),
-('D-009', 7, '2026-10-05', 'Rejected', 'Attic cleanout box.', 'Water damage on spines.');
+('D-018', 6, '2026-12-10', 'Pending', 'Used undergraduate STEM textbooks.', NULL),
+('D-017', 7, '2026-12-08', 'Pending', 'Alumni book drive batch #2.', NULL),
+('D-014', 6, '2026-12-01', 'Approved', 'Clean copies for CS & Math shelves.', 'All 4 copies inspected and shelved.'),
+('D-009', 6, '2026-10-05', 'Rejected', 'Attic cleanout box.', 'Water damage on spines.');
 
 INSERT INTO donation_items (donation_id, title, author, isbn, category, book_condition, quantity) VALUES
 ('D-018', 'Calculus', 'J. Stewart', '978-1285741559', 'Mathematics', 'Good', 1),
