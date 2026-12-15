@@ -1,6 +1,8 @@
+-- ==========================================================
 -- LESSON 1 - Introduction to Database Administration & SQL
+-- ==========================================================
 DROP DATABASE IF EXISTS liblib_db;
-CREATE DATABASE liblib_db;
+CREATE DATABASE liblib_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE liblib_db;
 CREATE TABLE users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -461,7 +463,9 @@ VALUES (
     );
 DELETE FROM users
 WHERE email = 'test@school.edu';
--- LESSON 2 - Structured Query Languages
+-- ==========================================================
+-- LESSON 2 - Structured Query Language
+-- ==========================================================
 SELECT title AS book_title,
     available_copies AS copies_left
 FROM books;
@@ -517,7 +521,9 @@ SELECT title,
         ELSE 'In stock'
     END AS stock_level
 FROM books;
+-- ==========================================================
 -- LESSON 3 - Integrity Constraints
+-- ==========================================================
 ALTER TABLE books
 ADD CONSTRAINT chk_total_copies CHECK (total_copies >= 1);
 ALTER TABLE books
@@ -528,7 +534,9 @@ ALTER TABLE fines
 ADD CONSTRAINT chk_amount_php CHECK (amount_php >= 0);
 ALTER TABLE donation_items
 ADD CONSTRAINT chk_quantity CHECK (quantity >= 1);
+-- ==========================================================
 -- LESSON 4 - Working with Multiple Tables
+-- ==========================================================
 SELECT u.full_name,
     b.title,
     l.due_date,
@@ -546,7 +554,6 @@ SELECT l.loan_id,
     l.status,
     b.title
 FROM loans l
-    RIGHT JOIN books b ON l.book_id = b.book_id;
 SELECT u.full_name,
     l.loan_id,
     l.status
@@ -565,7 +572,9 @@ FROM loans l
     INNER JOIN users u ON l.member_id = u.user_id
     INNER JOIN books b ON l.book_id = b.book_id
 WHERE l.status = 'Overdue';
+-- ==========================================================
 -- LESSON 5 - Subqueries and Transactions
+-- ==========================================================
 SELECT title,
     available_copies
 FROM books
@@ -606,7 +615,9 @@ UPDATE fines
 SET status = 'Waived'
 WHERE fine_ref = 'F-2041';
 ROLLBACK;
+-- ==========================================================
 -- LESSON 6 - Stored Procedures and Views
+-- ==========================================================
 CREATE VIEW vw_active_loans_detail AS
 SELECT l.loan_id,
     u.user_code,
@@ -674,7 +685,9 @@ WHERE category = p_category;
 END $$ DELIMITER;
 CALL sp_unpaid_fines();
 CALL sp_books_by_category('Computing');
+-- ==========================================================
 -- LESSON 7 - Triggers and Error Handling
+-- ==========================================================
 DELIMITER $$ CREATE TRIGGER trg_after_book_update
 AFTER
 UPDATE ON books FOR EACH ROW BEGIN IF OLD.available_copies <> NEW.available_copies THEN
@@ -691,8 +704,8 @@ VALUES (
         'Inventory',
         CONCAT('Book #', NEW.book_id),
         'Available copies',
-        OLD.available_copies,
-        NEW.available_copies
+        CAST(OLD.available_copies AS CHAR),
+        CAST(NEW.available_copies AS CHAR)
     );
 END IF;
 END $$ CREATE TRIGGER trg_after_donation_update
@@ -723,15 +736,23 @@ END $$ CREATE PROCEDURE sp_approve_donation(
     IN p_donation_id VARCHAR(20),
     IN p_notes VARCHAR(255)
 ) BEGIN
+DECLARE v_status VARCHAR(20);
 DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK;
 RESIGNAL;
 END;
 START TRANSACTION;
+SELECT status INTO v_status
+FROM donations
+WHERE donation_id = p_donation_id FOR
+UPDATE;
+IF v_status IS NULL
+OR v_status <> 'Pending' THEN SIGNAL SQLSTATE '45000'
+SET MESSAGE_TEXT = 'Only Pending donations can be approved.';
+END IF;
 UPDATE donations
 SET status = 'Approved',
     reviewer_notes = p_notes
-WHERE donation_id = p_donation_id
-    AND status = 'Pending';
+WHERE donation_id = p_donation_id;
 INSERT INTO books (
         barcode,
         title,
@@ -761,15 +782,19 @@ END $$ DELIMITER;
 CALL sp_approve_donation('D-018', 'Inspected and shelved.');
 SELECT *
 FROM audit_logs;
+-- ==========================================================
 -- LESSON 8 - Backup and Recovery
+-- ==========================================================
 SELECT fine_ref,
     member_name,
     book_title,
     days_late,
     amount_php,
-    status INTO OUTFILE 'C:/ProgramData/MySQL/MySQL Server 8.4/Uploads/liblib_fines_report.csv' FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n'
-FROM vw_overdue_fines_summary;
+    status
+FROM vw_overdue_fines_summary INTO OUTFILE 'C:/ProgramData/MySQL/MySQL Server 8.4/Uploads/liblib_fines_report.csv' FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n';
+-- ==========================================================
 -- LESSON 9 - Concurrency Control
+-- ==========================================================
 START TRANSACTION;
 SELECT title,
     available_copies
@@ -845,6 +870,7 @@ COMMIT;
 END $$ DELIMITER;
 CALL sp_borrow_book(3, 2);
 -- LESSON 10 - Data Import / Export
+-- ==========================================================
 LOAD DATA INFILE 'C:/ProgramData/MySQL/MySQL Server 8.4/Uploads/books_dec.csv' IGNORE INTO TABLE books FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 ROWS (
     barcode,
     title,
@@ -863,5 +889,5 @@ SELECT book_id,
     category,
     shelf,
     available_copies,
-    total_copies INTO OUTFILE 'C:/ProgramData/MySQL/MySQL Server 8.4/Uploads/liblib_books_export.csv' FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n'
-FROM books;
+    total_copies
+FROM books INTO OUTFILE 'C:/ProgramData/MySQL/MySQL Server 8.4/Uploads/liblib_books_export.csv' FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n';
