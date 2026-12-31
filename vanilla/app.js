@@ -2,22 +2,53 @@
   const S = window.LIBLIB_SEED;
   const clone = (v) => JSON.parse(JSON.stringify(v));
 
+  const STORAGE_KEY = 'liblib_vanilla_state_v1';
+  function loadSaved() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+  function saveState() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          currentUserId: state.currentUserId,
+          users: state.users,
+          books: state.books,
+          loans: state.loans,
+          reservations: state.reservations,
+          fines: state.fines,
+          donations: state.donations,
+          notifications: state.notifications,
+          auditLog: state.auditLog,
+          transactions: state.transactions,
+          readingDays: state.readingDays,
+        })
+      );
+    } catch {}
+  }
+  const saved = loadSaved();
+
   const state = {
-    currentUserId: null,
-    users: clone(S.users),
-    books: clone(S.books),
-    loans: clone(S.loans),
-    reservations: clone(S.reservations),
-    fines: clone(S.fines),
-    donations: clone(S.donations),
-    notifications: clone(S.notifications),
-    auditLog: clone(S.auditLog),
-    transactions: clone(S.transactions),
+    currentUserId: saved?.currentUserId ?? null,
+    users: saved?.users ?? clone(S.users),
+    books: saved?.books ?? clone(S.books),
+    loans: saved?.loans ?? clone(S.loans),
+    reservations: saved?.reservations ?? clone(S.reservations),
+    fines: saved?.fines ?? clone(S.fines),
+    donations: saved?.donations ?? clone(S.donations),
+    notifications: saved?.notifications ?? clone(S.notifications),
+    auditLog: saved?.auditLog ?? clone(S.auditLog),
+    transactions: saved?.transactions ?? clone(S.transactions),
     importJobs: clone(S.importJobs),
     snowOn: false,
     lightsMode: 'static',
     mutedBulbs: {},
-    musicPlaying: false,
+    musicPlaying: true,
     musicTrackId: S.TRACKS[Math.floor(Math.random() * S.TRACKS.length)].id,
     musicVolume: 45,
     dasherTreats: 0,
@@ -176,22 +207,21 @@
   function syncMusicFrame(reloadSrc) {
     const frame = document.getElementById('yt-music-frame');
     const track = S.TRACKS.find((t) => t.id === state.musicTrackId) || S.TRACKS[0];
+    const targetVol = state.musicPlaying ? state.musicVolume : 0;
     if (reloadSrc) {
       frame.src = `https://www.youtube.com/embed/${track.videoId}?enablejsapi=1&autoplay=1&start=${track.start}`;
       frame.onload = () => {
         frame.contentWindow?.postMessage(JSON.stringify({ event: 'listening' }), '*');
-        frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [state.musicVolume] }), '*');
-        if (!state.musicPlaying) {
-          frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
-        }
+        frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
+        frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [targetVol] }), '*');
       };
     } else {
       frame.contentWindow?.postMessage(
-        JSON.stringify({ event: 'command', func: state.musicPlaying ? 'playVideo' : 'pauseVideo', args: [] }),
+        JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
         '*'
       );
       frame.contentWindow?.postMessage(
-        JSON.stringify({ event: 'command', func: 'setVolume', args: [state.musicVolume] }),
+        JSON.stringify({ event: 'command', func: 'setVolume', args: [targetVol] }),
         '*'
       );
     }
@@ -568,6 +598,7 @@
         });
       } catch {}
       state.flash = { tone: 'ok', text: `Account created for ${email}! Please log in as ${accountType}.` };
+      saveState();
       go('#/login');
     };
   }
@@ -837,6 +868,7 @@
 
   // ---------- ROUTER ----------
   function render() {
+    saveState();
     const hash = window.location.hash || '#/';
     const path = hash.split('?')[0];
     const user = currentUser();
@@ -1217,6 +1249,7 @@
   }
   const musicBtn = document.getElementById('music-toggle-btn');
   if (musicBtn) {
+    musicBtn.textContent = state.musicPlaying ? 'Pause' : 'Music';
     musicBtn.onclick = () => {
       state.musicPlaying = !state.musicPlaying;
       musicBtn.textContent = state.musicPlaying ? 'Pause' : 'Music';

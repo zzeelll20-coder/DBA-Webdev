@@ -752,3 +752,37 @@ tr:last-child td {
 .shake-error {
   animation: error-shake 0.38s ease-in-out;
 }
+
+/* Sidebar Library Desk Alignment */
+#dasher-widget {
+  padding: 0 14px;
+}
+
+/* Snowfall Animation */
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  90% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(24px, 105vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.snowflake {
+  position: fixed;
+  top: -10vh;
+  color: rgba(255, 255, 255, 0.8);
+  user-select: none;
+  pointer-events: none;
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
