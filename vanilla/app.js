@@ -306,7 +306,16 @@
     if (topNav) topNav.innerHTML = '';
 
     const dasherEl = document.getElementById('dasher-widget');
-    if (dasherEl) dasherEl.innerHTML = '';
+    if (dasherEl) {
+      dasherEl.innerHTML = `
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-color);font-size:14px;color:var(--text-secondary);display:grid;gap:8px;">
+          <div style="font-weight:600;color:var(--text-primary);">Library desk</div>
+          <div>Mon–Sat · 8:00 AM – 6:00 PM</div>
+          <div>7-day loans · Max 3 active</div>
+          <div>Overdue fine: PHP 10/day</div>
+        </div>
+      `;
+    }
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -542,6 +551,7 @@
         id: `U-${Date.now()}`,
         name,
         email,
+        password,
         phone: '',
         role,
         status: 'Active',
@@ -671,7 +681,59 @@
           </div>
         </section>
       ` : ''}
+
+      <section class="grid-3" style="margin-top:12px;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+            <h3 style="margin:0;font-size:20px;">Winter reading challenge</h3>
+            <span style="font-size:15px;color:var(--accent-green);font-weight:600;">${state.readingDays} / 10 days</span>
+          </div>
+          <p style="font-size:15px;color:var(--text-secondary);margin:0 0 14px;">Read 10 days this December to earn a festive library bookmark at the desk.</p>
+          <div style="height:10px;background:var(--bg-muted);border-radius:999px;overflow:hidden;margin-bottom:16px;">
+            <div style="height:100%;width:${Math.min(100, state.readingDays * 10)}%;background:var(--accent-green);transition:width 0.2s;"></div>
+          </div>
+          <button id="log-read-btn" type="button" class="btn btn-primary" ${state.readingDays >= 10 ? 'disabled' : ''}>
+            ${state.readingDays >= 10 ? 'Goal reached' : 'Log reading day'}
+          </button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;">
+            <h3 style="margin:0;font-size:20px;">My reservations</h3>
+            <a href="#/member/reservations" style="font-size:15px;color:var(--accent-green);font-weight:600;text-decoration:none;">Open</a>
+          </div>
+          <div style="display:grid;gap:10px;">
+            ${(state.reservations.filter((r) => r.memberId === user.id).slice(0, 3)).map((r) => {
+              const b = state.books.find((x) => x.id === r.bookId);
+              return `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:8px;background:var(--bg-muted);border:1px solid var(--border-color);">
+                  <span style="font-size:15px;font-weight:600;">${esc(b ? b.title : r.bookId)}</span>
+                  <span class="badge">${esc(r.status)}</span>
+                </div>
+              `;
+            }).join('') || `<div style="font-size:15px;color:var(--text-secondary);">No active reservations.</div>`}
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <h3 style="margin:0 0 8px;font-size:20px;">Holiday library hours</h3>
+            <p style="font-size:15px;color:var(--text-secondary);margin:0;line-height:1.6;">
+              Dec 14–23: 8:00 AM – 6:00 PM. Returns slot stays open 24/7 at the main lobby.
+            </p>
+          </div>
+          <a href="#/member/catalog" class="btn" style="margin-top:16px;">Browse catalog</a>
+        </div>
+      </section>
     `;
+
+    const logReadBtn = document.getElementById('log-read-btn');
+    if (logReadBtn) {
+      logReadBtn.onclick = () => {
+        state.readingDays = Math.min(10, state.readingDays + 1);
+        render();
+      };
+    }
 
     const form = document.getElementById('home-search-form');
     if (form) {
@@ -944,32 +1006,11 @@
       const overdue = state.loans.filter((l) => l.status === 'Overdue').length;
       const pendingDon = state.donations.filter((d) => d.status === 'Pending').length;
       root.innerHTML = `${flashHtml}<div class="page-header"><h1 class="page-title">Librarian dashboard</h1></div>
-        <div class="hero-carousel" id="member-hero">
-        <div class="hero-track" style="transform:translateX(-${(state.heroSlide % 6) * 100}%);">
-          ${state.books.filter((b) => S.BOOK_COVERS[b.title]).map((b) => `
-            <div class="hero-slide">
-              <img src="${S.BOOK_COVERS[b.title]}" alt="${esc(b.title)}" />
-              <div>
-                <span class="badge badge-err" style="margin-bottom:6px;">Featured Title · ${esc(b.category)}</span>
-                <h2 style="margin:4px 0;font-size:20px;font-weight:800;text-transform:uppercase;color:#fff;">${esc(b.title)}</h2>
-                <p style="margin:0 0 10px;font-size:13px;color:#d4d4d4;">by ${esc(b.author)} · Shelf ${esc(b.shelf)} · ${b.availableCopies}/${b.totalCopies} available</p>
-                <a href="#/member/book/${b.id}" class="btn btn-primary btn-sm">Borrow / View</a>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-        <button type="button" class="hero-arrow prev" id="hero-prev">‹</button>
-        <button type="button" class="hero-arrow next" id="hero-next">›</button>
-        <div class="hero-dots">
-          ${Array.from({ length: 6 }, (_, i) => `<button type="button" class="hero-dot ${state.heroSlide % 6 === i ? 'active' : ''}" data-dot="${i}"></button>`).join('')}
-        </div>
-      </div>
-
-      <div class="grid-4">
+      <div class="stat-summary-row">
           <button class="stat-card" onclick="location.hash='#/librarian/circulation'"><div class="stat-label">Books on loan</div><div class="stat-value">${active}</div></button>
-          <button class="stat-card" onclick="location.hash='#/librarian/overdue'"><div class="stat-label">Overdue</div><div class="stat-value" style="color:#be123c;">${overdue}</div></button>
-          <button class="stat-card" onclick="location.hash='#/librarian/donations'"><div class="stat-label">Donations to review</div><div class="stat-value" style="color:#d97706;">${pendingDon}</div></button>
-          <button class="stat-card" onclick="location.hash='#/librarian/catalog'"><div class="stat-label">Titles in catalog</div><div class="stat-value" style="color:#047857;">${state.books.length}</div></button>
+          <button class="stat-card" onclick="location.hash='#/librarian/overdue'"><div class="stat-label">Overdue</div><div class="stat-value" style="color:var(--danger-red);">${overdue}</div></button>
+          <button class="stat-card" onclick="location.hash='#/librarian/donations'"><div class="stat-label">Donations to review</div><div class="stat-value">${pendingDon}</div></button>
+          <button class="stat-card" onclick="location.hash='#/librarian/catalog'"><div class="stat-label">Titles in catalog</div><div class="stat-value">${state.books.length}</div></button>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <a href="#/librarian/circulation" class="btn btn-primary">Borrow / Return</a>
@@ -1073,7 +1114,7 @@
     if (path === '#/librarian/donations') {
       root.innerHTML = `${flashHtml}<div class="page-header"><h1 class="page-title">Donation review</h1></div>
         <div class="table-wrap"><table><thead><tr><th>Ref</th><th>Donor</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody>
-        ${state.donations.map((d) => `<tr><td><strong>${d.id}</strong></td><td>${esc(d.donorName)}</td><td>${fmtDate(d.submittedDate)}</td><td><span class="${badgeClass(d.status)}">${d.status}</span></td><td>${d.status === 'Pending' ? `<button class="btn btn-primary btn-sm" data-app-don="${d.id}">Approve &amp; add</button>` : 'Reviewed'}</td></tr>`).join('')}
+        ${state.donations.map((d) => `<tr><td><strong>${d.id}</strong></td><td>${esc(d.donorName)}</td><td>${fmtDate(d.submittedDate)}</td><td><span class="${badgeClass(d.status)}">${d.status}</span></td><td>${d.status === 'Pending' ? `<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" data-app-don="${d.id}">Approve &amp; add</button><button class="btn btn-sm" data-rej-don="${d.id}">Reject</button></div>` : 'Reviewed'}</td></tr>`).join('')}
         </tbody></table></div>`;
       root.querySelectorAll('[data-app-don]').forEach((btn) => {
         btn.onclick = () => {
@@ -1085,6 +1126,16 @@
           });
           addAudit('Approve', `Donation ${d.id}`, [{ field: 'Status', before: 'Pending', after: 'Approved' }]);
           state.flash = { tone: 'ok', text: `Donation ${d.id} approved and added to catalog!` };
+          render();
+        };
+      });
+      root.querySelectorAll('[data-rej-don]').forEach((btn) => {
+        btn.onclick = () => {
+          const d = state.donations.find((x) => x.id === btn.dataset.rejDon);
+          if (!d) return;
+          d.status = 'Rejected';
+          addAudit('Reject', `Donation ${d.id}`, [{ field: 'Status', before: 'Pending', after: 'Rejected' }]);
+          state.flash = { tone: 'err', text: `Donation ${d.id} rejected.` };
           render();
         };
       });
