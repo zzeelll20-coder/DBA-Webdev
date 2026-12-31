@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Trash2 } from 'lucide-react';
 import { useLibrary } from '../../context/AppContext';
 import {
   Button,
@@ -71,7 +70,6 @@ export function SubmitDonationPage() {
                 </span>
                 {items.length > 1 && (
                   <Button size="sm" variant="ghost" onClick={() => removeRow(idx)}>
-                    <Trash2 className="h-3.5 w-3.5" />
                     Remove
                   </Button>
                 )}
@@ -146,7 +144,6 @@ export function SubmitDonationPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" onClick={addRow}>
-            <Plus className="h-4 w-4" />
             Add another book
           </Button>
           <Button type="submit" variant="primary">

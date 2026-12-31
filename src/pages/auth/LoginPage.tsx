@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Sparkles, Snowflake } from 'lucide-react';
 import { useLibrary } from '../../context/AppContext';
 import { LiblibLogo } from '../../components/AppShell';
 import { HolidayLightsBar, ReindeerSvg, SnowOverlay } from '../../components/HolidayDecor';
@@ -60,7 +59,6 @@ export function LoginPage() {
                   : 'border-white/20 bg-white/10 text-emerald-100 hover:bg-white/20'
               }`}
             >
-              <Snowflake className="h-3.5 w-3.5" />
               {snowEnabled ? 'Snow: On' : 'Snow: Off'}
             </button>
             <button
@@ -72,7 +70,6 @@ export function LoginPage() {
                   : 'border-white/20 bg-white/10 text-emerald-100 hover:bg-white/20'
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5" />
               Lights: {lightsMode}
             </button>
           </div>

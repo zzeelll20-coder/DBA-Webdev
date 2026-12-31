@@ -8,7 +8,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { BookOpen, Gift, Receipt, Users } from 'lucide-react';
 import { useLibrary } from '../../context/AppContext';
 import { MONTHLY_LOANS_DATA } from '../../data/seed';
 import { Button, Card, PageHeader, StatCard, TableCard, Td, Th } from '../../components/ui';
@@ -42,7 +41,6 @@ export function AdminDashboardPage() {
           label="Users"
           value={state.users.length}
           hint="540 directory accounts"
-          icon={<Users className="h-4 w-4" />}
           onClick={() => navigate('/admin/users')}
         />
         <StatCard
@@ -50,7 +48,6 @@ export function AdminDashboardPage() {
           value={activeLoans.length}
           hint="412 this month"
           tone="accent"
-          icon={<BookOpen className="h-4 w-4" />}
           onClick={() => navigate('/librarian/circulation')}
         />
         <StatCard
@@ -58,14 +55,12 @@ export function AdminDashboardPage() {
           value={`PHP ${unpaidTotal.toLocaleString()}`}
           hint="PHP 1,240 term total"
           tone={unpaidTotal > 0 ? 'danger' : 'default'}
-          icon={<Receipt className="h-4 w-4" />}
           onClick={() => navigate('/librarian/overdue')}
         />
         <StatCard
           label="Pending donations"
           value={pendingDonations.length}
           tone={pendingDonations.length > 0 ? 'warning' : 'default'}
-          icon={<Gift className="h-4 w-4" />}
           onClick={() => navigate('/librarian/donations')}
         />
       </div>

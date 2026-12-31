@@ -1,13 +1,4 @@
 import React from 'react';
-import {
-  AlertCircle,
-  BookOpen,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Info,
-  X,
-} from 'lucide-react';
 
 // ---------- BUTTON ----------
 
@@ -243,12 +234,8 @@ export function NoticeBanner({
     error: 'border-rose-200 bg-rose-50 text-rose-800',
   }[tone];
 
-  const Icon =
-    tone === 'success' ? CheckCircle2 : tone === 'error' || tone === 'warning' ? AlertCircle : Info;
-
   return (
     <div className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm ${styles}`}>
-      <Icon className="mt-0.5 h-4 w-4 shrink-0" />
       <div className="min-w-0 flex-1">
         {title && <div className="font-medium">{title}</div>}
         <div className={title ? 'mt-0.5 text-xs opacity-90' : 'text-xs sm:text-sm'}>{children}</div>
@@ -354,7 +341,7 @@ export function Pagination({
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
-          <ChevronLeft className="h-3.5 w-3.5" />
+          Prev
           Prev
         </Button>
         <Button
@@ -364,7 +351,7 @@ export function Pagination({
           onClick={() => onPageChange(page + 1)}
         >
           Next
-          <ChevronRight className="h-3.5 w-3.5" />
+          Next
         </Button>
       </div>
       <span className="text-xs text-slate-500 tabular-nums">
@@ -417,8 +404,8 @@ export function BookCoverPlaceholder({
 
   if (compact) {
     return (
-      <div className="flex h-10 w-8 shrink-0 items-center justify-center rounded border border-slate-200 bg-slate-100 text-slate-400">
-        <BookOpen className="h-4 w-4" />
+      <div className="flex h-10 w-8 shrink-0 items-center justify-center rounded border border-slate-200 bg-slate-100 text-[10px] font-semibold text-slate-500">
+        BK
       </div>
     );
   }
@@ -431,9 +418,6 @@ export function BookCoverPlaceholder({
         {shelf && <span className="text-[10px] font-mono text-slate-400">{shelf}</span>}
       </div>
       <div className="my-auto flex flex-col items-center text-center gap-2">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-emerald-700 border border-emerald-200/80 shadow-2xs">
-          <BookOpen className="h-5 w-5" />
-        </div>
         <p className="line-clamp-3 text-xs font-semibold leading-snug text-slate-800">{title}</p>
       </div>
       <div className="h-1 w-full rounded-full bg-gradient-to-r from-emerald-600/30 via-rose-500/30 to-emerald-600/30" />
@@ -471,9 +455,9 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+            className="rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            Close
           </button>
         </div>
         <p className="mt-2 text-sm text-slate-600">{description}</p>

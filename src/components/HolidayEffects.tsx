@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Music, Volume2, VolumeX } from 'lucide-react';
 import { useLibrary } from '../context/AppContext';
 
 // ---------- 1. HOVER / CURSOR FESTIVE TRAIL ----------
@@ -199,7 +198,6 @@ export function HolidayMusicButton() {
             : 'border-white/20 bg-white/10 text-emerald-100 hover:bg-white/20'
         }`}
       >
-        {playing ? <Music className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
         <span className="hidden sm:inline">{playing ? 'Pause' : 'Music'}</span>
       </button>
 
@@ -217,7 +215,7 @@ export function HolidayMusicButton() {
       </select>
 
       <div className="hidden md:inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2 h-8">
-        <Volume2 className="h-3.5 w-3.5 text-emerald-100 shrink-0" />
+        <span className="text-[11px] text-emerald-100 shrink-0">Vol</span>
         <input
           type="range"
           min={0}

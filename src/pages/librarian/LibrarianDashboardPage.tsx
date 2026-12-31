@@ -8,7 +8,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { AlertTriangle, BookOpen, Gift, Library } from 'lucide-react';
 import { useLibrary } from '../../context/AppContext';
 import { WEEKLY_LOANS_DATA } from '../../data/seed';
 import {
@@ -40,7 +39,6 @@ export function LibrarianDashboardPage() {
           label="Books on loan"
           value={activeLoans.length}
           hint="412 this term"
-          icon={<BookOpen className="h-4 w-4" />}
           onClick={() => navigate('/librarian/circulation')}
         />
         <StatCard
@@ -48,21 +46,18 @@ export function LibrarianDashboardPage() {
           value={overdueLoans.length}
           hint="PHP 10/day fine"
           tone={overdueLoans.length > 0 ? 'danger' : 'default'}
-          icon={<AlertTriangle className="h-4 w-4" />}
           onClick={() => navigate('/librarian/overdue')}
         />
         <StatCard
           label="Donations to review"
           value={pendingDonations.length}
           tone={pendingDonations.length > 0 ? 'warning' : 'default'}
-          icon={<Gift className="h-4 w-4" />}
           onClick={() => navigate('/librarian/donations')}
         />
         <StatCard
           label="Titles in catalog"
           value={state.books.length}
           tone="accent"
-          icon={<Library className="h-4 w-4" />}
           onClick={() => navigate('/librarian/catalog')}
         />
       </div>

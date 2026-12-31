@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Calendar, Clock, Receipt, Search, Sparkles } from 'lucide-react';
 import { useLibrary } from '../../context/AppContext';
 import { HolidayGiftWidget } from '../../components/HolidayDecor';
 import {
@@ -75,7 +74,6 @@ export function MemberHomePage() {
           label="Books on loan"
           value={activeLoans.length}
           hint="Max 3 active loans"
-          icon={<BookOpen className="h-4 w-4" />}
           onClick={() => navigate('/member/loans')}
         />
         <StatCard
@@ -83,7 +81,6 @@ export function MemberHomePage() {
           value={dueSoonLoans.length}
           hint="Within 2 days"
           tone={dueSoonLoans.length > 0 ? 'warning' : 'default'}
-          icon={<Clock className="h-4 w-4" />}
           onClick={() => navigate('/member/loans')}
         />
         <StatCard
@@ -91,7 +88,6 @@ export function MemberHomePage() {
           value={`PHP ${unpaidTotal}`}
           hint={unpaidTotal > 0 ? 'Settle at library desk' : 'All clear'}
           tone={unpaidTotal > 0 ? 'danger' : 'default'}
-          icon={<Receipt className="h-4 w-4" />}
           onClick={() => navigate('/member/fines')}
         />
         <StatCard
@@ -99,7 +95,6 @@ export function MemberHomePage() {
           value="Search"
           hint="Browse library catalog"
           tone="accent"
-          icon={<Search className="h-4 w-4" />}
           onClick={() => navigate('/member/catalog')}
         />
       </div>
@@ -114,7 +109,6 @@ export function MemberHomePage() {
           />
         </div>
         <Button type="submit" variant="primary">
-          <Search className="h-4 w-4" />
           Search catalog
         </Button>
       </form>
@@ -216,7 +210,6 @@ export function MemberHomePage() {
           <Card className="p-5 space-y-3 border-emerald-200/80">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                <Sparkles className="h-4 w-4 text-amber-500" />
                 Winter Reading Challenge
               </div>
               <span className="text-xs font-semibold text-emerald-700 tabular-nums">
@@ -280,7 +273,6 @@ export function MemberHomePage() {
 
           <div className="rounded-xl p-4 space-y-2 bg-emerald-900 text-white border border-emerald-950 shadow-sm">
             <div className="flex items-center gap-2 text-xs font-semibold text-amber-200">
-              <Calendar className="h-3.5 w-3.5" />
               Holiday Library Hours
             </div>
             <p className="text-xs text-emerald-100 leading-relaxed">

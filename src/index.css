@@ -1,13 +1,42 @@
 @import "tailwindcss";
 
+:root {
+  --bg-page: #faf9f6;
+  --bg-surface: #ffffff;
+  --bg-muted: #f2f0eb;
+  --text-primary: #1a1c1a;
+  --text-secondary: #4a4f4a;
+  --border-color: #dcd9d0;
+  --accent-green: #14532d;
+  --accent-green-hover: #0f3f22;
+  --danger-red: #b91c1c;
+  --danger-bg: #fef2f2;
+  --font-heading: "Source Serif 4", Georgia, serif;
+  --font-body: "Source Sans 3", system-ui, -apple-system, sans-serif;
+  --text-body: 18px;
+  --text-sm: 15px;
+  --text-title: 36px;
+  --control-height: 48px;
+  --icon-size: 24px;
+  --container-max: 1280px;
+}
+
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Source Sans 3", system-ui, -apple-system, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
 }
 
 @layer base {
   body {
-    font-family: var(--font-sans);
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 3 L14 23 L17 15 L25 12 Z' fill='%23DC2626' stroke='%23FFFFFF' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='5' cy='4' r='2.5' fill='%23FFFFFF'/%3E%3C/svg%3E") 3 3, auto;
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    color: var(--text-primary);
+    background-color: var(--bg-page);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-heading);
   }
 }
 

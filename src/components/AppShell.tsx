@@ -1,29 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import {
-  ArrowLeftRight,
-  BarChart3,
-  Bell,
-  BookOpen,
-  ClipboardList,
-  Clock,
-  FileSpreadsheet,
-  Gift,
-  HeartHandshake,
-  Home,
-  LayoutDashboard,
-  Library,
-  LogOut,
-  Menu,
-  Receipt,
-  Search,
-  ShieldCheck,
-  Snowflake,
-  Sparkles,
-  User,
-  Users,
-  X,
-} from 'lucide-react';
 import { useLibrary } from '../context/AppContext';
 import { AccessDeniedPage } from '../pages/shared/AccessDeniedPage';
 import { Role } from '../types';
@@ -34,46 +10,45 @@ import { Button } from './ui';
 interface NavItem {
   label: string;
   to: string;
-  icon: React.ComponentType<{ className?: string }>;
   end?: boolean;
 }
 
 const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   Member: [
-    { label: 'Home', to: '/member', icon: Home, end: true },
-    { label: 'Search catalog', to: '/member/catalog', icon: Search },
-    { label: 'My loans', to: '/member/loans', icon: BookOpen },
-    { label: 'My fines', to: '/member/fines', icon: Receipt },
-    { label: 'Profile', to: '/profile', icon: User },
+    { label: 'Home', to: '/member', end: true },
+    { label: 'Search catalog', to: '/member/catalog' },
+    { label: 'My loans', to: '/member/loans' },
+    { label: 'My fines', to: '/member/fines' },
+    { label: 'Profile', to: '/profile' },
   ],
   Donor: [
-    { label: 'Home', to: '/donor', icon: Home, end: true },
-    { label: 'Submit donation', to: '/donor/donate', icon: Gift },
-    { label: 'My donations', to: '/donor/donations', icon: HeartHandshake },
-    { label: 'Profile', to: '/profile', icon: User },
+    { label: 'Home', to: '/donor', end: true },
+    { label: 'Submit donation', to: '/donor/donate' },
+    { label: 'My donations', to: '/donor/donations' },
+    { label: 'Profile', to: '/profile' },
   ],
   Librarian: [
-    { label: 'Dashboard', to: '/librarian', icon: LayoutDashboard, end: true },
-    { label: 'Catalog', to: '/librarian/catalog', icon: Library },
-    { label: 'Members', to: '/librarian/members', icon: Users },
-    { label: 'Borrow / Return', to: '/librarian/circulation', icon: ArrowLeftRight },
-    { label: 'Overdue & fines', to: '/librarian/overdue', icon: Clock },
-    { label: 'Donation review', to: '/librarian/donations', icon: Gift },
-    { label: 'Import / Export', to: '/librarian/import-export', icon: FileSpreadsheet },
-    { label: 'Profile', to: '/profile', icon: User },
+    { label: 'Dashboard', to: '/librarian', end: true },
+    { label: 'Catalog', to: '/librarian/catalog' },
+    { label: 'Members', to: '/librarian/members' },
+    { label: 'Borrow / Return', to: '/librarian/circulation' },
+    { label: 'Overdue & fines', to: '/librarian/overdue' },
+    { label: 'Donation review', to: '/librarian/donations' },
+    { label: 'Import / Export', to: '/librarian/import-export' },
+    { label: 'Profile', to: '/profile' },
   ],
   Admin: [
-    { label: 'Dashboard', to: '/admin', icon: LayoutDashboard, end: true },
-    { label: 'Users & roles', to: '/admin/users', icon: ShieldCheck },
-    { label: 'Catalog', to: '/librarian/catalog', icon: Library },
-    { label: 'Members', to: '/librarian/members', icon: Users },
-    { label: 'Borrow / Return', to: '/librarian/circulation', icon: ArrowLeftRight },
-    { label: 'Overdue & fines', to: '/librarian/overdue', icon: Clock },
-    { label: 'Donation review', to: '/librarian/donations', icon: Gift },
-    { label: 'Reports', to: '/admin/reports', icon: BarChart3 },
-    { label: 'Audit log', to: '/admin/audit', icon: ClipboardList },
-    { label: 'Import / Export', to: '/librarian/import-export', icon: FileSpreadsheet },
-    { label: 'Profile', to: '/profile', icon: User },
+    { label: 'Dashboard', to: '/admin', end: true },
+    { label: 'Users & roles', to: '/admin/users' },
+    { label: 'Catalog', to: '/librarian/catalog' },
+    { label: 'Members', to: '/librarian/members' },
+    { label: 'Borrow / Return', to: '/librarian/circulation' },
+    { label: 'Overdue & fines', to: '/librarian/overdue' },
+    { label: 'Donation review', to: '/librarian/donations' },
+    { label: 'Reports', to: '/admin/reports' },
+    { label: 'Audit log', to: '/admin/audit' },
+    { label: 'Import / Export', to: '/librarian/import-export' },
+    { label: 'Profile', to: '/profile' },
   ],
 };
 
@@ -81,11 +56,11 @@ export function LiblibLogo({ dark = false }: { dark?: boolean }) {
   return (
     <div className="inline-flex items-center gap-2">
       <div
-        className={`flex h-7 w-7 items-center justify-center rounded-lg shadow-xs ${
+        className={`flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold shadow-xs ${
           dark ? 'bg-rose-600 text-white' : 'bg-emerald-700 text-white'
         }`}
       >
-        <BookOpen className="h-4 w-4" />
+        L
       </div>
       <span
         className={`text-base font-semibold tracking-tight ${
@@ -131,26 +106,22 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
 
   const sidebarNav = (
     <nav className="space-y-0.5 p-3">
-      {navItems.map((item) => {
-        const Icon = item.icon;
-        return (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            className={({ isActive }) =>
-              `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                isActive
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/60'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`
-            }
-          >
-            <Icon className="h-4 w-4 shrink-0" />
-            <span className="truncate">{item.label}</span>
-          </NavLink>
-        );
-      })}
+      {navItems.map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          end={item.end}
+          className={({ isActive }) =>
+            `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+              isActive
+                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/60'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            }`
+          }
+        >
+          <span className="truncate">{item.label}</span>
+        </NavLink>
+      ))}
     </nav>
   );
 
@@ -170,7 +141,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 text-white hover:bg-white/10 lg:hidden cursor-pointer"
               aria-label="Toggle navigation"
             >
-              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              {mobileOpen ? 'Close' : 'Menu'}
             </button>
             <NavLink to="/" className="focus:outline-none">
               <LiblibLogo dark />
@@ -188,7 +159,6 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
                   : 'border-white/20 bg-white/10 text-emerald-100 hover:bg-white/20'
               }`}
             >
-              <Snowflake className="h-3.5 w-3.5" />
               <span className="hidden md:inline">{snowEnabled ? 'Snow: On' : 'Snow: Off'}</span>
             </button>
             <button
@@ -201,7 +171,6 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
                   : 'border-white/20 bg-white/10 text-emerald-100 hover:bg-white/20'
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5" />
               <span className="hidden md:inline">Lights: {lightsMode}</span>
             </button>
             <HolidayMusicButton />
@@ -218,7 +187,6 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
                   : 'border-white/25 bg-white/15 text-white hover:bg-white/25'
               }
             >
-              <Bell className="h-3.5 w-3.5" />
               Alerts ({unreadAlerts})
             </Button>
             <button
@@ -226,7 +194,6 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
               onClick={handleLogout}
               className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-2.5 text-xs font-medium text-white hover:bg-white/20 transition-colors cursor-pointer"
             >
-              <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Log out</span>
             </button>
           </div>

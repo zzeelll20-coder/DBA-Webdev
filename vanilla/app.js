@@ -14,10 +14,10 @@
     auditLog: clone(S.auditLog),
     transactions: clone(S.transactions),
     importJobs: clone(S.importJobs),
-    snowOn: true,
-    lightsMode: 'twinkle',
+    snowOn: false,
+    lightsMode: 'static',
     mutedBulbs: {},
-    musicPlaying: true,
+    musicPlaying: false,
     musicTrackId: S.TRACKS[Math.floor(Math.random() * S.TRACKS.length)].id,
     musicVolume: 45,
     dasherTreats: 0,
@@ -230,8 +230,11 @@
   function renderChrome(user, path) {
     const rolePill = document.getElementById('role-pill');
     const alertsBtn = document.getElementById('alerts-btn');
+    const alertsCount = document.getElementById('alerts-count');
     const logoutBtn = document.getElementById('logout-btn');
     const sidebar = document.getElementById('app-sidebar');
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const topNav = document.getElementById('top-nav-links');
     const pageRoot = document.getElementById('page-root');
 
     if (!user) {
@@ -239,89 +242,72 @@
       alertsBtn.classList.add('hidden');
       logoutBtn.classList.add('hidden');
       sidebar.classList.add('hidden');
+      if (mobileMenuBtn) mobileMenuBtn.classList.add('hidden');
+      if (topNav) topNav.innerHTML = '';
       pageRoot.classList.add('auth-mode');
+      if (window.lucide) window.lucide.createIcons();
       return;
     }
 
-    rolePill.textContent = `Role: ${user.role}`;
+    rolePill.textContent = user.role === 'Member' ? 'Student' : user.role;
     rolePill.classList.remove('hidden');
     const unread = state.notifications.filter((n) => !n.read).length;
-    alertsBtn.textContent = `🔔 Alerts (${unread})`;
+    if (alertsCount) alertsCount.textContent = `Alerts (${unread})`;
     alertsBtn.classList.remove('hidden');
     logoutBtn.classList.remove('hidden');
-    sidebar.classList.remove('hidden');
     pageRoot.classList.remove('auth-mode');
 
     const NAV = {
       Member: [
-        ['#/member', '🏠 Home'],
-        ['#/member/catalog', '🔍 Search catalog'],
-        ['#/member/loans', '📚 My loans'],
-        ['#/member/fines', '🧾 My fines'],
-        ['#/profile', '👤 Profile'],
+        ['#/member', 'Home'],
+        ['#/member/catalog', 'Catalog'],
+        ['#/member/loans', 'Your loans'],
+        ['#/member/fines', 'Fines'],
+        ['#/profile', 'Profile'],
       ],
       Donor: [
-        ['#/donor', '🏠 Home'],
-        ['#/donor/donate', '🎁 Submit donation'],
-        ['#/donor/donations', '💛 My donations'],
-        ['#/profile', '👤 Profile'],
+        ['#/donor', 'Home'],
+        ['#/donor/donate', 'Submit donation'],
+        ['#/donor/donations', 'My donations'],
+        ['#/profile', 'Profile'],
       ],
       Librarian: [
-        ['#/librarian', '📊 Dashboard'],
-        ['#/librarian/catalog', '📚 Catalog'],
-        ['#/librarian/members', '👥 Members'],
-        ['#/librarian/circulation', '🔄 Borrow / Return'],
-        ['#/librarian/overdue', '⏰ Overdue & fines'],
-        ['#/librarian/donations', '🎁 Donation review'],
-        ['#/librarian/import-export', '📄 Import / Export'],
-        ['#/profile', '👤 Profile'],
+        ['#/librarian', 'Dashboard'],
+        ['#/librarian/catalog', 'Catalog'],
+        ['#/librarian/members', 'Members'],
+        ['#/librarian/circulation', 'Borrow / Return'],
+        ['#/librarian/overdue', 'Overdue & fines'],
+        ['#/librarian/donations', 'Donation review'],
+        ['#/librarian/import-export', 'Import / Export'],
+        ['#/profile', 'Profile'],
       ],
       Admin: [
-        ['#/admin', '📊 Dashboard'],
-        ['#/admin/users', '🛡 Users & roles'],
-        ['#/librarian/catalog', '📚 Catalog'],
-        ['#/librarian/members', '👥 Members'],
-        ['#/librarian/circulation', '🔄 Borrow / Return'],
-        ['#/librarian/overdue', '⏰ Overdue & fines'],
-        ['#/librarian/donations', '🎁 Donation review'],
-        ['#/admin/reports', '📈 Reports'],
-        ['#/admin/audit', '📋 Audit log'],
-        ['#/librarian/import-export', '📄 Import / Export'],
-        ['#/profile', '👤 Profile'],
+        ['#/admin', 'Dashboard'],
+        ['#/admin/users', 'Users & roles'],
+        ['#/librarian/catalog', 'Catalog'],
+        ['#/librarian/members', 'Members'],
+        ['#/librarian/circulation', 'Borrow / Return'],
+        ['#/librarian/overdue', 'Overdue & fines'],
+        ['#/librarian/donations', 'Donation review'],
+        ['#/admin/reports', 'Reports'],
+        ['#/admin/audit', 'Audit log'],
+        ['#/librarian/import-export', 'Import / Export'],
+        ['#/profile', 'Profile'],
       ],
     }[user.role];
 
+    // Keep left sidebar for all logged-in roles; no duplicate top nav links
+    sidebar.classList.remove('hidden');
+    if (mobileMenuBtn) mobileMenuBtn.classList.remove('hidden');
     document.getElementById('sidebar-nav').innerHTML = NAV.map(([to, label]) => {
       const active = path === to || (to !== '#/member' && to !== '#/donor' && to !== '#/librarian' && to !== '#/admin' && path.startsWith(to));
       return `<a href="${to}" class="nav-link ${active ? 'active' : ''}">${label}</a>`;
     }).join('');
+    if (topNav) topNav.innerHTML = '';
 
-    const quips = [
-      'Dasher says: Return overdue books before Santa checks the list!',
-      '7-day loans keep the North Pole shelves merry & stocked!',
-      'Tap my nose anytime for extra holiday reading luck!',
-    ];
-    document.getElementById('dasher-widget').innerHTML = `
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-        <button type="button" id="dasher-nose-btn" style="font-size:24px;background:none;border:0;cursor:pointer;" title="Tap Dasher!">🦌</button>
-        <div><strong>Dasher</strong> <span class="badge badge-err">Helper</span><div style="color:#64748b;font-size:11px;">${state.dasherNose ? '🔴 Nose glowing' : '⚫ Nose dim'}</div></div>
-      </div>
-      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:8px;">“${quips[state.dasherQuip % quips.length]}”</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <button type="button" id="dasher-feed-btn" class="btn btn-sm">🥕 Feed treat</button>
-        <span style="color:#64748b;">${state.dasherTreats} fed</span>
-      </div>`;
-    document.getElementById('dasher-nose-btn').onclick = () => {
-      state.dasherNose = !state.dasherNose;
-      state.dasherQuip++;
-      render();
-    };
-    document.getElementById('dasher-feed-btn').onclick = () => {
-      state.dasherTreats++;
-      state.dasherNose = true;
-      state.dasherQuip++;
-      render();
-    };
+    const dasherEl = document.getElementById('dasher-widget');
+    if (dasherEl) dasherEl.innerHTML = '';
+    if (window.lucide) window.lucide.createIcons();
   }
 
   function renderBookCarouselHtml(carouselId) {
@@ -363,51 +349,127 @@
 
   // ---------- PAGE RENDERERS ----------
   function renderLogin(root) {
-    const quote = S.QUOTES[Math.floor(Math.random() * S.QUOTES.length)];
+    const showcaseBooks = state.books.slice(0, 4);
     root.innerHTML = `
-      <div style="width:100%;">
-        ${renderBookCarouselHtml('login-hero')}
-        <div class="card" style="padding:36px;">
-          <h1 class="page-title">Log in to Liblib</h1>
-          <p class="page-subtitle" style="margin-bottom:16px;">Use your school account</p>
+      <div style="max-width:960px;margin:24px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px;align-items:start;">
+        <div id="login-card" class="card">
+          <h1 class="page-title">Sign in to Liblib</h1>
+          <p class="page-subtitle" style="margin-bottom:24px;">Use your school or library account</p>
           <div id="login-err"></div>
-          <div class="grid-2">
-            <div class="field"><label>Email</label><input id="login-email" class="input" type="email" placeholder="e.g. juan@school.edu" /></div>
-            <div class="field"><label>Password</label><input id="login-pass" class="input" type="password" placeholder="Enter your password" /></div>
+          <div class="field" style="margin-bottom:16px;">
+            <label for="login-email">Email</label>
+            <input id="login-email" class="input" type="email" placeholder="e.g. juan@school.edu" />
           </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
-            <button type="button" class="btn btn-primary" data-role-login="Student">Log in as Student</button>
-            <button type="button" class="btn" data-role-login="Librarian">Log in as Librarian</button>
-            <button type="button" class="btn" data-role-login="Donor">Log in as Donor</button>
+          <div class="field" style="margin-bottom:24px;">
+            <label for="login-pass">Password</label>
+            <input id="login-pass" class="input" type="password" placeholder="Enter your password" />
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #262626;padding-top:10px;margin-bottom:10px;">
-            <span style="font-size:12px;color:#a3a3a3;">Administrator:</span>
-            <button type="button" class="btn btn-sm" data-role-login="Admin">Log in as Admin</button>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px;">
+            <button type="button" class="btn btn-primary" data-role-login="Student">Log in as student</button>
+            <button type="button" class="btn" data-role-login="Librarian">Log in as librarian</button>
+            <button type="button" class="btn" data-role-login="Donor">Log in as donor</button>
           </div>
-          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:14px;">
-            <a href="#/forgot-password" style="color:#ef4444;font-weight:600;text-decoration:none;">Forgot password?</a>
-            <a href="#/register" style="color:#ffffff;font-weight:600;text-decoration:none;">Register</a>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--border-color);">
+            <span style="font-size:15px;color:var(--text-secondary);">Administrator</span>
+            <button type="button" class="btn" data-role-login="Admin">Log in as admin</button>
           </div>
-          <div class="banner" style="margin-bottom:0;">${esc(quote)}</div>
+          <div style="display:flex;justify-content:space-between;font-size:15px;padding-top:16px;border-top:1px solid var(--border-color);">
+            <a href="#/forgot-password" style="color:var(--accent-green);font-weight:600;text-decoration:none;">Forgot password?</a>
+            <a href="#/register" style="color:var(--text-primary);font-weight:600;text-decoration:none;">Create an account</a>
+          </div>
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-color);font-size:15px;color:var(--text-secondary);line-height:1.6;">
+            <strong style="color:var(--text-primary);">Library desk &amp; hours</strong><br />
+            Mon–Sat · 8:00 AM – 6:00 PM · 7-day loans (max 3 active) · PHP 10/day overdue fine.
+          </div>
+        </div>
+
+        <div>
+          <h2 style="font-size:24px;margin:0 0 14px;">Featured on the shelves</h2>
+          <div class="book-row-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0;">
+            ${showcaseBooks.map((b) => `
+              <div class="book-card-lg">
+                <div class="book-cover-160" style="padding:${S.BOOK_COVERS[b.title] ? '0' : '14px'};overflow:hidden;">
+                  ${S.BOOK_COVERS[b.title]
+                    ? `<img src="${S.BOOK_COVERS[b.title]}" alt="${esc(b.title)}" style="width:100%;height:100%;object-fit:cover;display:block;" />`
+                    : `<span style="font-size:15px;color:var(--text-secondary);">${esc(b.category)}</span>
+                       <div>
+                         <div class="book-cover-title">${esc(b.title)}</div>
+                         <div class="book-cover-author">${esc(b.author)}</div>
+                       </div>`
+                  }
+                </div>
+                <div style="font-weight:600;font-size:15px;line-height:1.3;">${esc(b.title)}</div>
+                <span style="font-size:15px;color:var(--text-secondary);">${b.availableCopies}/${b.totalCopies} available</span>
+              </div>
+            `).join('')}
+          </div>
         </div>
       </div>`;
-    wireCarousel(root);
+
+    const MAX_LOGIN_ATTEMPTS = 3;
+    const LOCKOUT_DURATION_MS = 60000;
+    const loginAttempts = new Map();
+
+    function checkLockout(key) {
+      const entry = loginAttempts.get(key);
+      if (!entry) return null;
+      const now = Date.now();
+      if (entry.lockedUntil > now) {
+        const seconds = Math.ceil((entry.lockedUntil - now) / 1000);
+        return `Too many failed login attempts. Please wait ${seconds}s before trying again.`;
+      }
+      if (entry.lockedUntil > 0 && entry.lockedUntil <= now) {
+        loginAttempts.delete(key);
+      }
+      return null;
+    }
+
+    function recordFailedAttempt(key) {
+      const now = Date.now();
+      const prev = loginAttempts.get(key);
+      const count = (prev && prev.lockedUntil <= now ? prev.count : 0) + 1;
+      if (count >= MAX_LOGIN_ATTEMPTS) {
+        loginAttempts.set(key, { count, lockedUntil: now + LOCKOUT_DURATION_MS });
+        return `Too many failed login attempts. Account locked for ${LOCKOUT_DURATION_MS / 1000}s.`;
+      }
+      loginAttempts.set(key, { count, lockedUntil: 0 });
+      const remaining = MAX_LOGIN_ATTEMPTS - count;
+      return `Invalid password. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining before temporary lockout.`;
+    }
+
+    function showLoginError(msg) {
+      const errBox = document.getElementById('login-err');
+      const card = document.getElementById('login-card');
+      if (errBox) errBox.innerHTML = `<div class="banner banner-err">${msg}</div>`;
+      if (card) {
+        card.classList.remove('shake-error');
+        void card.offsetWidth;
+        card.classList.add('shake-error');
+      }
+    }
 
     root.querySelectorAll('[data-role-login]').forEach((btn) => {
       btn.onclick = () => {
         const email = document.getElementById('login-email').value.trim().toLowerCase();
         const pass = document.getElementById('login-pass').value;
         const cat = btn.dataset.roleLogin;
-        const errBox = document.getElementById('login-err');
         if (!email || !pass) {
-          errBox.innerHTML = `<div class="banner banner-err">Please enter both email and password.</div>`;
+          showLoginError('Please enter both email and password.');
+          return;
+        }
+        const attemptKey = `${cat}:${email}`;
+        const lockoutMsg = checkLockout(attemptKey);
+        if (lockoutMsg) {
+          showLoginError(lockoutMsg);
           return;
         }
         if (cat === 'Admin') {
           if (email !== 'admin' || pass !== 'admin321') {
-            errBox.innerHTML = `<div class="banner banner-err">Invalid Admin credentials.</div>`;
+            const msg = recordFailedAttempt(attemptKey);
+            showLoginError(`Invalid Admin credentials. ${msg}`);
             return;
           }
+          loginAttempts.delete(attemptKey);
           const adm = state.users.find((u) => u.role === 'Admin');
           state.currentUserId = adm.id;
           go('#/admin');
@@ -415,18 +477,25 @@
         }
         const u = state.users.find((x) => x.email.toLowerCase() === email);
         if (!u) {
-          errBox.innerHTML = `<div class="banner banner-err">Account "${esc(email)}" is not registered. Please register first.</div>`;
+          showLoginError(`Account "${esc(email)}" is not registered. Please register first.`);
           return;
         }
         if (u.status === 'Suspended') {
-          errBox.innerHTML = `<div class="banner banner-err">This account is currently Suspended.</div>`;
+          showLoginError('This account is currently Suspended.');
           return;
         }
         const ok = (cat === 'Donor' && u.role === 'Donor') || (cat === 'Librarian' && u.role === 'Librarian') || (cat === 'Student' && u.role === 'Member');
         if (!ok) {
-          errBox.innerHTML = `<div class="banner banner-err">This email is not registered as a ${cat}.</div>`;
+          showLoginError(`This email is not registered as a ${cat}.`);
           return;
         }
+        const expectedPass = u.password || 'password123';
+        if (pass !== expectedPass) {
+          const msg = recordFailedAttempt(attemptKey);
+          showLoginError(msg);
+          return;
+        }
+        loginAttempts.delete(attemptKey);
         state.currentUserId = u.id;
         go(homeForRole(u.role));
       };
@@ -515,142 +584,105 @@
 
   function renderMemberHome(root, user) {
     const activeLoans = state.loans.filter((l) => l.memberId === user.id && l.status !== 'Returned');
-    const dueSoon = activeLoans.filter((l) => l.status === 'Due soon' || diffDays(l.dueDate, S.TODAY) <= 2);
-    const unpaid = state.fines.filter((f) => f.memberId === user.id && (f.status === 'Unpaid' || f.status === 'Disputed')).reduce((s, f) => s + f.amount, 0);
-    const picked = state.giftIdx !== null ? state.books[state.giftIdx % state.books.length] : null;
-    const recs = state.books.slice(0, 3);
+    const featuredBooks = state.books.slice(0, 6);
+    const moreBooks = state.books.slice(6, 12);
 
     root.innerHTML = `
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Welcome, ${esc(user.name.split(' ')[0])}</h1>
-          <p class="page-subtitle">Member · Student · ${esc(user.memberCode || '')}</p>
-        </div>
+      <div class="hero-search-box">
+        <h1 class="page-title">Welcome, ${esc(user.name.split(' ')[0])}</h1>
+        <p class="page-subtitle">Search the library catalog by title, author, or subject.</p>
+        <form id="home-search-form" class="search-row">
+          <input id="home-search-input" class="input" type="search" placeholder="Search books, authors, or ISBN..." aria-label="Search library catalog" />
+          <button type="submit" class="btn btn-primary">
+            <i data-lucide="search"></i>
+            <span>Search catalog</span>
+          </button>
+        </form>
       </div>
-      <div class="hero-carousel" id="member-hero">
-        <div class="hero-track" style="transform:translateX(-${(state.heroSlide % 6) * 100}%);">
-          ${state.books.filter((b) => S.BOOK_COVERS[b.title]).map((b) => `
-            <div class="hero-slide">
-              <img src="${S.BOOK_COVERS[b.title]}" alt="${esc(b.title)}" />
-              <div>
-                <span class="badge badge-err" style="margin-bottom:6px;">Featured Title · ${esc(b.category)}</span>
-                <h2 style="margin:4px 0;font-size:20px;font-weight:800;text-transform:uppercase;color:#fff;">${esc(b.title)}</h2>
-                <p style="margin:0 0 10px;font-size:13px;color:#d4d4d4;">by ${esc(b.author)} · Shelf ${esc(b.shelf)} · ${b.availableCopies}/${b.totalCopies} available</p>
-                <a href="#/member/book/${b.id}" class="btn btn-primary btn-sm">Borrow / View</a>
+
+      <section style="margin-bottom:36px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;">
+          <h2 style="font-size:24px;margin:0;">Your loans</h2>
+          <a href="#/member/loans" style="color:var(--accent-green);font-weight:600;text-decoration:none;font-size:15px;">View all loans</a>
+        </div>
+        ${activeLoans.length === 0
+          ? `<div class="card" style="padding:20px;color:var(--text-secondary);">You have no active loans right now.</div>`
+          : `<div class="loans-list">
+              ${activeLoans.map((l) => {
+                const isOverdue = l.status === 'Overdue' || diffDays(l.dueDate, S.TODAY) < 0;
+                return `
+                  <div class="loan-item">
+                    <div>
+                      <div style="font-weight:700;">${esc(l.bookTitle)}</div>
+                      <div style="font-size:15px;color:var(--text-secondary);">Borrowed ${esc(l.borrowedDate || '')}</div>
+                    </div>
+                    <div class="${isOverdue ? 'loan-due-overdue' : ''}" style="font-size:15px;">
+                      Due ${esc(l.dueDate)}${isOverdue ? ' (Overdue)' : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>`
+        }
+      </section>
+
+      <section>
+        <h2 style="font-size:24px;margin:0;">Featured books</h2>
+        <div class="book-row-grid">
+          ${featuredBooks.map((b) => `
+            <a href="#/member/book/${b.id}" class="book-card-lg">
+              <div class="book-cover-160" style="padding:${S.BOOK_COVERS[b.title] ? '0' : '14px'};overflow:hidden;">
+                ${S.BOOK_COVERS[b.title]
+                  ? `<img src="${S.BOOK_COVERS[b.title]}" alt="${esc(b.title)}" style="width:100%;height:100%;object-fit:cover;display:block;" />`
+                  : `<span style="font-size:15px;color:var(--text-secondary);">${esc(b.category)}</span>
+                     <div>
+                       <div class="book-cover-title">${esc(b.title)}</div>
+                       <div class="book-cover-author">${esc(b.author)}</div>
+                     </div>`
+                }
               </div>
-            </div>
+              <div style="font-weight:600;font-size:15px;line-height:1.3;">${esc(b.title)}</div>
+              <span style="font-size:15px;color:var(--accent-green);font-weight:600;">${b.availableCopies > 0 ? 'Available' : 'Checked out'}</span>
+            </a>
           `).join('')}
         </div>
-        <button type="button" class="hero-arrow prev" id="hero-prev">‹</button>
-        <button type="button" class="hero-arrow next" id="hero-next">›</button>
-        <div class="hero-dots">
-          ${Array.from({ length: 6 }, (_, i) => `<button type="button" class="hero-dot ${state.heroSlide % 6 === i ? 'active' : ''}" data-dot="${i}"></button>`).join('')}
-        </div>
-      </div>
+      </section>
 
-      <div class="grid-4">
-        <button class="stat-card" onclick="location.hash='#/member/loans'"><div class="stat-label">Books on loan</div><div class="stat-value">${activeLoans.length}</div><div class="stat-hint">Max 3 active loans</div></button>
-        <button class="stat-card" onclick="location.hash='#/member/loans'"><div class="stat-label">Due soon</div><div class="stat-value" style="color:#d97706;">${dueSoon.length}</div><div class="stat-hint">Within 2 days</div></button>
-        <button class="stat-card" onclick="location.hash='#/member/fines'"><div class="stat-label">Unpaid fines</div><div class="stat-value" style="color:#be123c;">PHP ${unpaid}</div><div class="stat-hint">Settle at library desk</div></button>
-        <button class="stat-card" onclick="location.hash='#/member/catalog'"><div class="stat-label">Find books</div><div class="stat-value" style="color:#047857;">Search</div><div class="stat-hint">Browse library catalog</div></button>
-      </div>
-
-      <div class="card" style="margin-bottom:18px;background:linear-gradient(90deg,#fff1f2,#fff,#ecfdf5);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-        <div>
-          <strong>🎁 Holiday Book Surprise</strong>
-          <div style="font-size:12px;color:#475569;margin-top:2px;">
-            ${picked ? `Today’s pick: <strong>${esc(picked.title)}</strong> by ${esc(picked.author)} (${picked.availableCopies}/${picked.totalCopies} available)` : 'Unwrap a surprise winter reading recommendation!'}
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button id="unwrap-btn" class="btn btn-primary btn-sm">${picked ? 'Pick another' : 'Unwrap gift'}</button>
-          ${picked ? `<a href="#/member/book/${picked.id}" class="btn btn-sm">View book</a>` : ''}
-        </div>
-      </div>
-
-      <div class="bento-2-1">
-        <div>
-          <h2 style="font-size:14px;margin:0 0 10px;">Due soon</h2>
-          <div class="table-wrap" style="margin-bottom:20px;">
-            <table>
-              <thead><tr><th>Title</th><th>Due</th><th>Status</th><th>Action</th></tr></thead>
-              <tbody>
-                ${dueSoon.map((l) => {
-                  const b = state.books.find((x) => x.id === l.bookId);
-                  return `<tr>
-                    <td><strong>${esc(b?.title || l.bookId)}</strong></td>
-                    <td>${fmtDate(l.dueDate)}</td>
-                    <td><span class="${badgeClass(l.status)}">${l.status}</span></td>
-                    <td>${l.status === 'Overdue' ? `<a href="#/member/fines" class="btn btn-sm">Pay fine</a>` : `<button class="btn btn-sm" data-renew="${l.id}">Renew</button>`}</td>
-                  </tr>`;
-                }).join('') || '<tr><td colspan="4">No books due soon.</td></tr>'}
-              </tbody>
-            </table>
-          </div>
-
-          <h2 style="font-size:14px;margin:0 0 10px;">Recommended</h2>
-          <div class="grid-3">
-            ${recs.map((b) => `
-              <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
-                <div style="display:flex;gap:10px;align-items:center;">
-                  ${coverHtml(b.title, true)}
-                  <div><div style="font-weight:600;font-size:13px;">${esc(b.title)}</div><div style="font-size:12px;color:#64748b;">${esc(b.author)}</div></div>
+      ${moreBooks.length > 0 ? `
+        <section>
+          <h2 style="font-size:24px;margin:0;">More from the shelves</h2>
+          <div class="book-row-grid">
+            ${moreBooks.map((b) => `
+              <a href="#/member/book/${b.id}" class="book-card-lg">
+                <div class="book-cover-160" style="padding:${S.BOOK_COVERS[b.title] ? '0' : '14px'};overflow:hidden;">
+                  ${S.BOOK_COVERS[b.title]
+                    ? `<img src="${S.BOOK_COVERS[b.title]}" alt="${esc(b.title)}" style="width:100%;height:100%;object-fit:cover;display:block;" />`
+                    : `<span style="font-size:15px;color:var(--text-secondary);">${esc(b.category)}</span>
+                       <div>
+                         <div class="book-cover-title">${esc(b.title)}</div>
+                         <div class="book-cover-author">${esc(b.author)}</div>
+                       </div>`
+                  }
                 </div>
-                <a href="#/member/book/${b.id}" class="btn btn-sm">View</a>
-              </div>
+                <div style="font-weight:600;font-size:15px;line-height:1.3;">${esc(b.title)}</div>
+                <span style="font-size:15px;color:var(--accent-green);font-weight:600;">${b.availableCopies > 0 ? 'Available' : 'Checked out'}</span>
+              </a>
             `).join('')}
           </div>
-        </div>
+        </section>
+      ` : ''}
+    `;
 
-        <div style="display:flex;flex-direction:column;gap:14px;">
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px;">
-              <span>✨ Winter Reading Challenge</span><span>${state.readingDays}/10 days</span>
-            </div>
-            <div style="height:10px;background:#f1f5f9;border-radius:999px;overflow:hidden;margin-bottom:10px;">
-              <div style="height:100%;width:${Math.min(100, state.readingDays * 10)}%;background:linear-gradient(90deg,#059669,#e11d48);"></div>
-            </div>
-            <button id="log-read-btn" class="btn btn-primary btn-sm" ${state.readingDays >= 10 ? 'disabled' : ''}>${state.readingDays >= 10 ? 'Goal reached! 🎉' : 'Log reading day'}</button>
-          </div>
-          <div class="hours-card">
-            <div style="font-weight:600;font-size:13px;color:#fde68a;margin-bottom:6px;">📅 Holiday Library Hours</div>
-            <p style="font-size:12px;margin:0 0 10px;line-height:1.5;">Dec 14–23: 8:00 AM – 6:00 PM. Returns slot stays open 24/7.</p>
-            <a href="#/admin" class="btn btn-sm" style="width:100%;background:rgba(255,255,255,0.15);color:#fff;border-color:rgba(255,255,255,0.25);">Demo: try an admin-only page</a>
-          </div>
-        </div>
-      </div>`;
-
-    document.getElementById('hero-prev').onclick = () => {
-      state.heroSlide = (state.heroSlide + 5) % 6;
-      render();
-    };
-    document.getElementById('hero-next').onclick = () => {
-      state.heroSlide = (state.heroSlide + 1) % 6;
-      render();
-    };
-    root.querySelectorAll('[data-dot]').forEach((d) => {
-      d.onclick = () => { state.heroSlide = Number(d.dataset.dot); render(); };
-    });
-
-    document.getElementById('unwrap-btn').onclick = () => {
-      state.giftIdx = state.giftIdx === null ? 0 : state.giftIdx + 1;
-      render();
-    };
-    document.getElementById('log-read-btn').onclick = () => {
-      state.readingDays = Math.min(10, state.readingDays + 1);
-      render();
-    };
-    root.querySelectorAll('[data-renew]').forEach((btn) => {
-      btn.onclick = () => {
-        const l = state.loans.find((x) => x.id === btn.dataset.renew);
-        if (l) {
-          l.dueDate = addDays(l.dueDate, S.LOAN_DAYS);
-          l.status = 'Active';
-          state.flash = { tone: 'ok', text: `Renewed! New due date: ${fmtDate(l.dueDate)}.` };
-          render();
-        }
+    const form = document.getElementById('home-search-form');
+    if (form) {
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const q = document.getElementById('home-search-input').value.trim();
+        state.catalogQuery = q;
+        go('#/member/catalog');
       };
-    });
+    }
+    if (window.lucide) window.lucide.createIcons();
   }
 
   function renderCatalog(root, isLibrarian) {
@@ -1072,30 +1104,30 @@
 
     // Admin Routes
     if (path === '#/admin') {
-      root.innerHTML = `${flashHtml}<div class="page-header"><h1 class="page-title">Admin dashboard</h1><p class="page-subtitle">System overview, catalog highlights, and audit trail</p></div>
-        ${renderBookCarouselHtml('admin-hero')}
-        <div class="grid-4">
+      root.innerHTML = `${flashHtml}<div class="page-header"><div><h1 class="page-title">Admin dashboard</h1><p class="page-subtitle">System overview and audit trail</p></div></div>
+        <div class="stat-summary-row">
           <button class="stat-card" onclick="location.hash='#/admin/users'"><div class="stat-label">Users</div><div class="stat-value">${state.users.length}</div><div class="stat-hint">Registered accounts</div></button>
           <button class="stat-card" onclick="location.hash='#/librarian/circulation'"><div class="stat-label">Active loans</div><div class="stat-value">${state.loans.filter((l) => l.status !== 'Returned').length}</div><div class="stat-hint">7-day loan policy</div></button>
-          <button class="stat-card" onclick="location.hash='#/librarian/overdue'"><div class="stat-label">Unpaid fines</div><div class="stat-value">PHP ${state.fines.filter((f) => f.status === 'Unpaid').reduce((s, f) => s + f.amount, 0)}</div><div class="stat-hint">PHP 10 / overdue day</div></button>
+          <button class="stat-card" onclick="location.hash='#/librarian/overdue'"><div class="stat-label">Unpaid fines</div><div class="stat-value" style="color:var(--danger-red);">PHP ${state.fines.filter((f) => f.status === 'Unpaid').reduce((s, f) => s + f.amount, 0)}</div><div class="stat-hint">PHP 10 / overdue day</div></button>
           <button class="stat-card" onclick="location.hash='#/librarian/donations'"><div class="stat-label">Pending donations</div><div class="stat-value">${state.donations.filter((d) => d.status === 'Pending').length}</div><div class="stat-hint">Awaiting review</div></button>
         </div>
-        <div class="bento-2-1" style="margin-bottom:14px;">
+        <div class="grid-2" style="margin-bottom:20px;">
           <div class="table-wrap"><table><thead><tr><th>Time</th><th>User</th><th>Action</th></tr></thead><tbody>
           ${state.auditLog.slice(0, 5).map((a) => `<tr><td>${a.time}</td><td>${esc(a.user)}</td><td>${esc(a.action)} · ${esc(a.record)}</td></tr>`).join('')}
           </tbody></table></div>
           <div class="card">
-            <h3 style="margin:0 0 8px;font-size:14px;text-transform:uppercase;color:#ffc107;">Library Policy &amp; SLA</h3>
-            <ul style="margin:0;padding-left:18px;font-size:13px;color:#d4d4d4;line-height:1.7;">
+            <h3 style="margin:0 0 10px;font-size:20px;">Library policy</h3>
+            <ul style="margin:0;padding-left:20px;font-size:15px;color:var(--text-secondary);line-height:1.7;">
               <li>Loan period: <strong>7 days</strong> (max 3 active loans)</li>
               <li>Overdue fine: <strong>PHP 10/day</strong></li>
               <li>Reservation hold: <strong>2 days</strong> after return</li>
-              <li>Database: <strong>MySQL 8.4 (liblib_db)</strong></li>
             </ul>
           </div>
         </div>
-        <a href="#/admin/audit" class="btn btn-primary">Open audit log</a> <a href="#/admin/reports" class="btn">View reports</a>`;
-      wireCarousel(root);
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="#/admin/audit" class="btn btn-primary">Open audit log</a>
+          <a href="#/admin/reports" class="btn">View reports</a>
+        </div>`;
       return;
     }
     if (path === '#/admin/users') {
@@ -1127,34 +1159,45 @@
 
   // ---------- INIT CONTROLS ----------
   const sel = document.getElementById('music-select');
-  sel.innerHTML = S.TRACKS.map((t) => `<option value="${t.id}">${esc(t.label)}</option>`).join('');
-  sel.value = state.musicTrackId;
-  sel.onchange = () => { state.musicTrackId = sel.value; syncMusicFrame(true); };
-
-  document.getElementById('music-toggle-btn').onclick = () => {
-    state.musicPlaying = !state.musicPlaying;
-    document.getElementById('music-toggle-btn').textContent = state.musicPlaying ? '🎵 Pause' : '🔇 Music';
-    syncMusicFrame(false);
-  };
-  document.getElementById('music-volume').oninput = (e) => {
-    state.musicVolume = Number(e.target.value);
-    syncMusicFrame(false);
-  };
-  document.getElementById('snow-toggle-btn').onclick = () => {
-    state.snowOn = !state.snowOn;
-    document.getElementById('snow-toggle-btn').textContent = state.snowOn ? '❄ Snow: On' : '❄ Snow: Off';
-    initSnow();
-  };
-  document.getElementById('lights-toggle-btn').onclick = () => {
-    state.lightsMode = state.lightsMode === 'twinkle' ? 'steady' : state.lightsMode === 'steady' ? 'off' : 'twinkle';
-    document.getElementById('lights-toggle-btn').textContent = `✨ Lights: ${state.lightsMode}`;
-    renderLights();
-  };
-  document.getElementById('alerts-btn').onclick = () => go('#/notifications');
-  document.getElementById('logout-btn').onclick = () => { state.currentUserId = null; go('#/login'); };
-  document.getElementById('mobile-menu-btn').onclick = () => {
-    document.getElementById('app-sidebar').classList.toggle('open');
-  };
+  if (sel) {
+    sel.innerHTML = S.TRACKS.map((t) => `<option value="${t.id}">${esc(t.label)}</option>`).join('');
+    sel.value = state.musicTrackId;
+    sel.onchange = () => { state.musicTrackId = sel.value; syncMusicFrame(true); };
+  }
+  const musicBtn = document.getElementById('music-toggle-btn');
+  if (musicBtn) {
+    musicBtn.onclick = () => {
+      state.musicPlaying = !state.musicPlaying;
+      musicBtn.textContent = state.musicPlaying ? 'Pause' : 'Music';
+      syncMusicFrame(false);
+    };
+  }
+  const musicVol = document.getElementById('music-volume');
+  if (musicVol) {
+    musicVol.oninput = (e) => {
+      state.musicVolume = Number(e.target.value);
+      syncMusicFrame(false);
+    };
+  }
+  const snowBtn = document.getElementById('snow-toggle-btn');
+  if (snowBtn) {
+    snowBtn.onclick = () => {
+      state.snowOn = !state.snowOn;
+      snowBtn.textContent = state.snowOn ? 'Snow: On' : 'Snow: Off';
+      initSnow();
+    };
+  }
+  const alertsBtnEl = document.getElementById('alerts-btn');
+  if (alertsBtnEl) alertsBtnEl.onclick = () => go('#/notifications');
+  const logoutBtnEl = document.getElementById('logout-btn');
+  if (logoutBtnEl) logoutBtnEl.onclick = () => { state.currentUserId = null; go('#/login'); };
+  const mobileMenuBtnEl = document.getElementById('mobile-menu-btn');
+  if (mobileMenuBtnEl) {
+    mobileMenuBtnEl.onclick = () => {
+      const sb = document.getElementById('app-sidebar');
+      if (sb) sb.classList.toggle('open');
+    };
+  }
 
   window.addEventListener('pointerdown', () => {
     if (state.musicPlaying) syncMusicFrame(false);

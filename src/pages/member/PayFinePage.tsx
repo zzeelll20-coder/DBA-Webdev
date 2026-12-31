@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Printer } from 'lucide-react';
 import { useLibrary } from '../../context/AppContext';
 import { Button, Card, NoticeBanner, PageHeader } from '../../components/ui';
 
@@ -54,7 +53,6 @@ export function PayFinePage() {
               <p className="text-xs text-slate-500">Present this slip to the circulation librarian</p>
             </div>
             <Button size="sm" variant="secondary" className="no-print" onClick={() => window.print()}>
-              <Printer className="h-3.5 w-3.5" />
               Print
             </Button>
           </div>

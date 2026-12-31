@@ -1,5 +1,4 @@
 import { useNavigate } from 'react-router-dom';
-import { ShieldAlert } from 'lucide-react';
 import { useLibrary } from '../../context/AppContext';
 import { Button, Card, NoticeBanner, PageHeader } from '../../components/ui';
 import { Role } from '../../types';
@@ -44,11 +43,7 @@ export function AccessDeniedPage({ attemptedPath }: { attemptedPath?: string }) 
       />
 
       <Card className="p-5 space-y-4">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-600 border border-rose-200">
-            <ShieldAlert className="h-5 w-5" />
-          </div>
-          <div className="space-y-1">
+        <div className="space-y-1">
             <p className="text-sm font-medium text-slate-900">
               Permission required for{' '}
               <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-mono text-slate-700">
@@ -60,7 +55,6 @@ export function AccessDeniedPage({ attemptedPath }: { attemptedPath?: string }) 
               <span className="font-medium">{currentUser?.role}</span>).
             </p>
           </div>
-        </div>
 
         <NoticeBanner tone="warning">
           Role-based access: members and donors cannot open librarian or admin pages, and librarians

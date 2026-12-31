@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookPlus, Clock, Gift, HeartHandshake } from 'lucide-react';
 import { useLibrary } from '../../context/AppContext';
 import { HolidayGiftWidget } from '../../components/HolidayDecor';
 import {
@@ -53,21 +52,18 @@ export function DonorHomePage() {
         <StatCard
           label="Donations submitted"
           value={myDonations.length}
-          icon={<Gift className="h-4 w-4" />}
           onClick={() => navigate('/donor/donations')}
         />
         <StatCard
           label="Pending review"
           value={pendingCount}
           tone={pendingCount > 0 ? 'warning' : 'default'}
-          icon={<Clock className="h-4 w-4" />}
           onClick={() => navigate('/donor/donations')}
         />
         <StatCard
           label="Books added to catalog"
           value={booksAdded}
           tone="accent"
-          icon={<BookPlus className="h-4 w-4" />}
         />
       </div>
 
@@ -122,7 +118,6 @@ export function DonorHomePage() {
           <Card className="p-5 space-y-3 border-emerald-200/80">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                <HeartHandshake className="h-4 w-4 text-rose-600" />
                 December Book Drive
               </div>
               <span className="text-xs font-semibold text-emerald-700 tabular-nums">

@@ -27,6 +27,15 @@ window.LIBLIB_SEED = {
     'Principles of Economics': '/covers/principles-of-economics.jpg',
     Calculus: '/covers/calculus.jpg',
     'Clean Code': '/covers/clean-code.jpg',
+    'Operating System Concepts': 'https://covers.openlibrary.org/b/isbn/9781118063330-M.jpg',
+    'Linear Algebra Done Right': 'https://covers.openlibrary.org/b/isbn/9783319110790-M.jpg',
+    'El Filibusterismo': 'https://covers.openlibrary.org/b/isbn/9789715690393-M.jpg',
+    'Organic Chemistry': 'https://covers.openlibrary.org/b/isbn/9780134042282-M.jpg',
+    'Design Patterns': 'https://covers.openlibrary.org/b/isbn/9780201633610-M.jpg',
+    'Philippine History & Culture': 'https://covers.openlibrary.org/b/isbn/9789715422758-M.jpg',
+    'Discrete Mathematics': 'https://covers.openlibrary.org/b/isbn/9781259676512-M.jpg',
+    'Molecular Biology of the Cell': 'https://covers.openlibrary.org/b/isbn/9780815344322-M.jpg',
+    'Modern Physics': 'https://covers.openlibrary.org/b/isbn/9781133109754-M.jpg',
   },
 
   users: [

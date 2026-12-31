@@ -203,6 +203,41 @@ export function loginAsRole(role: Role): UserAccount {
   return target;
 }
 
+const MAX_LOGIN_ATTEMPTS = 3;
+const LOCKOUT_DURATION_MS = 60_000;
+const loginAttempts = new Map<string, { count: number; lockedUntil: number }>();
+
+function getAttemptKey(email: string, category: string) {
+  return `${category}:${email.trim().toLowerCase()}`;
+}
+
+function checkLockout(key: string): string | null {
+  const entry = loginAttempts.get(key);
+  if (!entry) return null;
+  const now = Date.now();
+  if (entry.lockedUntil > now) {
+    const seconds = Math.ceil((entry.lockedUntil - now) / 1000);
+    return `Too many failed login attempts. Please wait ${seconds}s before trying again.`;
+  }
+  if (entry.lockedUntil > 0 && entry.lockedUntil <= now) {
+    loginAttempts.delete(key);
+  }
+  return null;
+}
+
+function recordFailedAttempt(key: string): string {
+  const now = Date.now();
+  const prev = loginAttempts.get(key);
+  const count = (prev && prev.lockedUntil <= now ? prev.count : 0) + 1;
+  if (count >= MAX_LOGIN_ATTEMPTS) {
+    loginAttempts.set(key, { count, lockedUntil: now + LOCKOUT_DURATION_MS });
+    return `Too many failed login attempts. Account locked for ${LOCKOUT_DURATION_MS / 1000}s.`;
+  }
+  loginAttempts.set(key, { count, lockedUntil: 0 });
+  const remaining = MAX_LOGIN_ATTEMPTS - count;
+  return `Invalid password. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining before temporary lockout.`;
+}
+
 export function loginWithCategory(
   email: string,
   password: string,
@@ -212,14 +247,22 @@ export function loginWithCategory(
   if (!cleanEmail || !password.trim()) {
     return { ok: false, error: 'Please enter both email and password.' };
   }
+  const attemptKey = getAttemptKey(cleanEmail, category);
+  const lockoutError = checkLockout(attemptKey);
+  if (lockoutError) {
+    return { ok: false, error: lockoutError };
+  }
+
   if (category === 'Admin') {
     if (cleanEmail !== 'admin' || password !== 'admin321') {
-      return { ok: false, error: 'Invalid Admin credentials.' };
+      const msg = recordFailedAttempt(attemptKey);
+      return { ok: false, error: `Invalid Admin credentials. ${msg}` };
     }
     const adminUser = state.users.find((u) => u.role === 'Admin');
     if (!adminUser) {
       return { ok: false, error: 'Admin account not found.' };
     }
+    loginAttempts.delete(attemptKey);
     state = { ...state, currentUserId: adminUser.id };
     emit();
     return { ok: true, data: adminUser };
@@ -237,7 +280,6 @@ export function loginWithCategory(
   const matchesCategory =
     (category === 'Donor' && user.role === 'Donor') ||
     (category === 'Librarian' && user.role === 'Librarian') ||
-    (category === 'Admin' && user.role === 'Admin') ||
     (category === 'Student' && user.role === 'Member');
 
   if (!matchesCategory) {
@@ -246,6 +288,13 @@ export function loginWithCategory(
       error: `This email is not registered as a ${category}. Please select the matching role or register.`,
     };
   }
+
+  const expectedPassword = (user as UserAccount & { password?: string }).password ?? 'password123';
+  if (password !== expectedPassword) {
+    return { ok: false, error: recordFailedAttempt(attemptKey) };
+  }
+
+  loginAttempts.delete(attemptKey);
   state = { ...state, currentUserId: user.id };
   emit();
   return { ok: true, data: user };

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X } from 'lucide-react';
 import { useLibrary } from '../context/AppContext';
 import { AuditEntry } from '../types';
 import { Button, TableCard, Td, Th } from './ui';
@@ -47,9 +46,9 @@ export function AuditReceiptButton({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                className="rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
               >
-                <X className="h-4 w-4" />
+                Close
               </button>
             </div>
 
