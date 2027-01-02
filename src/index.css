@@ -136,3 +136,22 @@
 .shake-error {
   animation: error-shake 0.38s ease-in-out;
 }
+
+/* Mobile Sidebar Dropdown Morph */
+.mobile-nav-morph {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(-8px) scaleY(0.95);
+  transform-origin: top center;
+  pointer-events: none;
+  transition: max-height 0.3s ease, opacity 0.22s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mobile-nav-morph.open {
+  max-height: 75vh;
+  opacity: 1;
+  overflow-y: auto;
+  transform: translateY(0) scaleY(1);
+  pointer-events: auto;
+}

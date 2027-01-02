@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLibrary } from '../../context/AppContext';
 import { LiblibLogo } from '../../components/AppShell';
 import { HolidayLightsBar, SnowOverlay } from '../../components/HolidayDecor';
-import { ChristmasCursorTrail, HolidayMusicButton } from '../../components/HolidayEffects';
+import { ChristmasCursorTrail } from '../../components/HolidayEffects';
 import { getHomeRouteForRole } from '../shared/AccessDeniedPage';
 
 const BOOK_COVERS: Record<string, string> = {
@@ -16,7 +16,7 @@ const BOOK_COVERS: Record<string, string> = {
 };
 
 export function LoginPage() {
-  const { service, state, snowEnabled, toggleSnow } = useLibrary();
+  const { service, state } = useLibrary();
   const navigate = useNavigate();
   const location = useLocation();
   const registeredMessage = (location.state as { message?: string } | null)?.message || '';
@@ -46,16 +46,6 @@ export function LoginPage() {
         <HolidayLightsBar />
         <div className="mx-auto max-w-[1440px] px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
           <LiblibLogo dark />
-          <div className="flex items-center gap-2 rounded-full px-3 py-1 border border-white/10 bg-white/5">
-            <HolidayMusicButton />
-            <button
-              type="button"
-              onClick={toggleSnow}
-              className="px-2 py-1 text-sm text-[#a3a3a3] hover:text-white cursor-pointer"
-            >
-              {snowEnabled ? 'Snow: On' : 'Snow: Off'}
-            </button>
-          </div>
         </div>
       </header>
 

@@ -4,7 +4,7 @@ import { useLibrary } from '../context/AppContext';
 import { AccessDeniedPage } from '../pages/shared/AccessDeniedPage';
 import { Role } from '../types';
 import { HolidayLightsBar, ReindeerWidget, SnowOverlay } from './HolidayDecor';
-import { ChristmasCursorTrail, HolidayMusicButton } from './HolidayEffects';
+import { ChristmasCursorTrail } from './HolidayEffects';
 import { Button } from './ui';
 
 interface NavItem {
@@ -83,7 +83,7 @@ export function LiblibLogo({ dark = false }: { dark?: boolean }) {
 }
 
 export function AppShell({ children }: { children?: React.ReactNode }) {
-  const { currentUser, service, snowEnabled, toggleSnow, lightsMode, cycleLights } = useLibrary();
+  const { currentUser, service } = useLibrary();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -149,31 +149,6 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5">
-            <button
-              type="button"
-              onClick={toggleSnow}
-              title="Toggle snowfall"
-              className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                snowEnabled
-                  ? 'border-sky-300/40 bg-sky-500/25 text-white hover:bg-sky-500/35'
-                  : 'border-white/20 bg-white/10 text-emerald-100 hover:bg-white/20'
-              }`}
-            >
-              <span className="hidden md:inline">{snowEnabled ? 'Snow: On' : 'Snow: Off'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={cycleLights}
-              title="Cycle holiday lights"
-              className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                lightsMode !== 'off'
-                  ? 'border-amber-300/40 bg-amber-500/25 text-amber-100 hover:bg-amber-500/35'
-                  : 'border-white/20 bg-white/10 text-emerald-100 hover:bg-white/20'
-              }`}
-            >
-              <span className="hidden md:inline">Lights: {lightsMode}</span>
-            </button>
-            <HolidayMusicButton />
             <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-medium text-white">
               Role: {currentUser.role}
             </span>
@@ -207,19 +182,15 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
           <ReindeerWidget />
         </aside>
 
-        {/* Mobile Sidebar Drawer */}
-        {mobileOpen && (
-          <div className="fixed inset-0 z-40 flex lg:hidden">
-            <div
-              className="fixed inset-0 bg-slate-900/40"
-              onClick={() => setMobileOpen(false)}
-            />
-            <aside className="relative z-10 flex w-64 max-w-[80vw] flex-col justify-between border-r border-emerald-200 bg-white pb-4 pt-2 shadow-xl">
-              <div>{sidebarNav}</div>
-              <ReindeerWidget />
-            </aside>
-          </div>
-        )}
+        {/* Mobile Sidebar Dropdown Morph */}
+        <div
+          className={`mobile-nav-morph fixed left-4 right-4 top-[76px] z-50 rounded-xl border shadow-2xl lg:hidden ${
+            mobileOpen ? 'open' : ''
+          }`}
+          style={{ background: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
+        >
+          <div className="p-2">{sidebarNav}</div>
+        </div>
 
         {/* Main Content */}
         <main className="min-w-0 flex-1 p-4 sm:p-6">

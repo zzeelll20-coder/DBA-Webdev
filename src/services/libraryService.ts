@@ -115,8 +115,24 @@ let state: AppState = {
   importJobs: clone(SEED_IMPORT_JOBS),
 };
 
+const REACT_STORAGE_KEY = 'liblib_react_state_v1';
+try {
+  const raw = localStorage.getItem(REACT_STORAGE_KEY);
+  if (raw) {
+    const saved = JSON.parse(raw) as Partial<AppState>;
+    state = { ...state, ...saved };
+  }
+} catch {
+  // ignore storage errors
+}
+
 const listeners = new Set<() => void>();
 function emit() {
+  try {
+    localStorage.setItem(REACT_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // ignore storage errors
+  }
   listeners.forEach((fn) => fn());
 }
 

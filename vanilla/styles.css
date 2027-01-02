@@ -903,3 +903,67 @@ tr:last-child td {
   transform: scale(1) translateY(0);
   pointer-events: auto;
 }
+
+/* Tablet & Phone Responsive Flexibility */
+@media (max-width: 1024px) {
+  .app-layout {
+    padding: 24px 16px;
+    gap: 20px;
+  }
+  .app-sidebar {
+    width: 200px;
+  }
+  .stat-summary-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .app-layout {
+    flex-direction: column;
+    padding: 16px;
+    gap: 16px;
+  }
+  .stat-summary-row,
+  .grid-2,
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+  .gooey-fab-wrap {
+    right: 16px;
+    bottom: 16px;
+  }
+  .gooey-fab-panel {
+    max-width: calc(100vw - 32px);
+  }
+}
+
+/* Mobile Sidebar Dropdown Morph */
+@media (max-width: 768px) {
+  .app-sidebar {
+    display: block;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-width: 0;
+    transform: translateY(-8px) scaleY(0.95);
+    transform-origin: top center;
+    pointer-events: none;
+    transition: max-height 0.3s ease, opacity 0.22s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), padding 0.25s ease;
+  }
+  .app-sidebar.open {
+    max-height: 75vh;
+    opacity: 1;
+    overflow-y: auto;
+    padding-top: 16px;
+    padding-bottom: 16px;
+    border-width: 1px;
+    transform: translateY(0) scaleY(1);
+    pointer-events: auto;
+  }
+}

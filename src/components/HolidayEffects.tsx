@@ -214,7 +214,7 @@ export function HolidayMusicButton() {
         ))}
       </select>
 
-      <div className="hidden md:inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2 h-8">
+      <div className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2 h-8">
         <span className="text-[11px] text-emerald-100 shrink-0">Vol</span>
         <input
           type="range"
@@ -233,7 +233,7 @@ export function HolidayMusicButton() {
 
 export function GooeyMediaWidget() {
   const [open, setOpen] = useState(false);
-  const { snowEnabled, toggleSnow } = useLibrary();
+  const { snowEnabled, toggleSnow, lightsMode, cycleLights } = useLibrary();
 
   return (
     <div className="no-print fixed right-6 bottom-6 z-50 flex flex-col items-end gap-3">
@@ -246,13 +246,22 @@ export function GooeyMediaWidget() {
         style={{ background: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
       >
         <HolidayMusicButton />
-        <button
-          type="button"
-          onClick={toggleSnow}
-          className="px-2.5 py-1.5 rounded-lg text-sm font-medium text-[#a3a3a3] hover:text-white hover:bg-white/10 text-left cursor-pointer"
-        >
-          {snowEnabled ? 'Snow: On' : 'Snow: Off'}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleSnow}
+            className="px-2.5 py-1.5 rounded-lg text-sm font-medium text-[#a3a3a3] hover:text-white hover:bg-white/10 text-left cursor-pointer"
+          >
+            {snowEnabled ? 'Snow: On' : 'Snow: Off'}
+          </button>
+          <button
+            type="button"
+            onClick={cycleLights}
+            className="px-2.5 py-1.5 rounded-lg text-sm font-medium text-[#a3a3a3] hover:text-white hover:bg-white/10 text-left cursor-pointer"
+          >
+            Lights: {lightsMode}
+          </button>
+        </div>
       </div>
       <button
         type="button"
