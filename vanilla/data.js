@@ -1,5 +1,5 @@
 window.LIBLIB_SEED = {
-  TODAY: '2026-12-13',
+  TODAY: new Date().toISOString().slice(0, 10),
   LOAN_DAYS: 7,
   MAX_LOANS: 3,
   FINE_PER_DAY: 10,

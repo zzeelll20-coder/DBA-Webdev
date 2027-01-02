@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLibrary } from '../../context/AppContext';
+import { loginDbUser } from '../../services/apiClient';
 import { LiblibLogo } from '../../components/AppShell';
 import { HolidayLightsBar, SnowOverlay } from '../../components/HolidayDecor';
 import { ChristmasCursorTrail } from '../../components/HolidayEffects';
@@ -16,7 +17,7 @@ const BOOK_COVERS: Record<string, string> = {
 };
 
 export function LoginPage() {
-  const { service, state } = useLibrary();
+  const { state, service } = useLibrary();
   const navigate = useNavigate();
   const location = useLocation();
   const registeredMessage = (location.state as { message?: string } | null)?.message || '';
@@ -25,15 +26,22 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [shakeKey, setShakeKey] = useState(0);
 
-  const handleCategoryLogin = (category: 'Student' | 'Librarian' | 'Donor' | 'Admin') => {
+  const handleCategoryLogin = async (category: 'Student' | 'Librarian' | 'Donor' | 'Admin') => {
     setError('');
-    const res = service.loginWithCategory(email, password, category);
-    if (!res.ok || !res.data) {
-      setError(res.error || 'Login failed.');
+    try {
+      const { user } = await loginDbUser(email, password);
+      const expectedRole = category === 'Student' ? 'Member' : category;
+      if (user.role !== expectedRole) {
+        setError(`This account is registered as ${user.role}, not ${category}.`);
+        setShakeKey((k) => k + 1);
+        return;
+      }
+      service.setCurrentUserFromApi(user);
+      navigate(getHomeRouteForRole(user.role));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Login failed.');
       setShakeKey((k) => k + 1);
-      return;
     }
-    navigate(getHomeRouteForRole(res.data.role));
   };
 
   const showcaseBooks = state.books.slice(0, 4);

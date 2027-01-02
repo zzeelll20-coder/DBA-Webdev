@@ -152,6 +152,15 @@ export function hydrateUsersFromDb(users: UserAccount[]) {
   emit();
 }
 
+export function setCurrentUserFromApi(user: UserAccount) {
+  const exists = state.users.some((u) => u.id === user.id || u.email.toLowerCase() === user.email.toLowerCase());
+  const users = exists
+    ? state.users.map((u) => (u.email.toLowerCase() === user.email.toLowerCase() ? { ...u, ...user } : u))
+    : [...state.users, user];
+  state = { ...state, users, currentUserId: user.id };
+  emit();
+}
+
 function getActorHandle(): string {
   const user = state.users.find((u) => u.id === state.currentUserId);
   return user?.handle || 'system';

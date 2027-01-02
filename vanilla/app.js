@@ -573,6 +573,10 @@
       const password = document.getElementById('reg-pass').value;
       const accountType = document.getElementById('reg-type').value;
       const identifier = document.getElementById('reg-id').value.trim();
+      if (accountType === 'Student' && !email.toLowerCase().endsWith('@school.edu')) {
+        document.getElementById('reg-err').innerHTML = `<div class="banner banner-err">Student accounts must use a @school.edu email address.</div>`;
+        return;
+      }
       if (state.users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
         document.getElementById('reg-err').innerHTML = `<div class="banner banner-err">Email already registered.</div>`;
         return;

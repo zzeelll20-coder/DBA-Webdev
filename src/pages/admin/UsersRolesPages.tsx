@@ -20,17 +20,20 @@ export function UsersRolesPage() {
   const navigate = useNavigate();
   const [draft, setDraft] = useState('');
   const [query, setQuery] = useState('');
+  const [roleFilter, setRoleFilter] = useState<'All' | 'Member' | 'Donor' | 'Librarian'>('All');
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return state.users.filter(
-      (u) =>
+    return state.users.filter((u) => {
+      if (roleFilter !== 'All' && u.role !== roleFilter) return false;
+      return (
         !q ||
         u.name.toLowerCase().includes(q) ||
         u.email.toLowerCase().includes(q) ||
         u.role.toLowerCase().includes(q)
-    );
-  }, [state.users, query]);
+      );
+    });
+  }, [state.users, query, roleFilter]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,6 +61,26 @@ export function UsersRolesPage() {
           </Button>
         </div>
       </form>
+
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            { key: 'All', label: 'All' },
+            { key: 'Member', label: 'Students' },
+            { key: 'Donor', label: 'Donors' },
+            { key: 'Librarian', label: 'Librarians' },
+          ] as const
+        ).map((tab) => (
+          <Button
+            key={tab.key}
+            size="sm"
+            variant={roleFilter === tab.key ? 'primary' : 'secondary'}
+            onClick={() => setRoleFilter(tab.key)}
+          >
+            {tab.label}
+          </Button>
+        ))}
+      </div>
 
       <TableCard isEmpty={filtered.length === 0} empty="No users found.">
         <thead>

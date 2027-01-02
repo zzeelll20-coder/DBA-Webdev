@@ -18,6 +18,10 @@ export function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (accountType === 'Student' && !email.trim().toLowerCase().endsWith('@school.edu')) {
+      setError('Student accounts must use a @school.edu email address.');
+      return;
+    }
     const res = service.registerAccount({ name, email, password, accountType, identifier });
     if (!res.ok || !res.data) {
       setError(res.error || 'Could not create account.');

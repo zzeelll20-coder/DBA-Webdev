@@ -109,6 +109,9 @@ app.post('/api/register', async (req, res) => {
       return res.status(403).json({ error: 'Public registration cannot create Librarian or Admin accounts.' });
     }
     const role = accountType === 'Donor' ? 'Donor' : 'Member';
+    if (role === 'Member' && !String(email).trim().toLowerCase().endsWith('@school.edu')) {
+      return res.status(400).json({ error: 'Student accounts must use a @school.edu email address.' });
+    }
     const memberCategory = role === 'Member' ? 'Student' : null;
     const userCode =
       role === 'Member'

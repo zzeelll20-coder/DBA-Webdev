@@ -11,7 +11,7 @@ import {
   UserAccount,
 } from '../types';
 
-export const REFERENCE_TODAY = '2026-12-13';
+export const REFERENCE_TODAY = new Date().toISOString().slice(0, 10);
 export const LOAN_PERIOD_DAYS = 7;
 export const MAX_ACTIVE_LOANS = 3;
 export const FINE_PER_DAY_PHP = 10;
