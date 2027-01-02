@@ -81,3 +81,32 @@ Aligned with the **Web Application Final Project Presentation Outline & Grading 
 - [ ] **Frontend Dev Server** running (`npm run dev` on `:5173`)
 - [ ] **DevTools** open to Console (0 errors) and Network tab (`Fetch/XHR`)
 - [ ] **Code Bookmarks** open in IDE: `src/App.tsx`, `src/services/apiClient.ts`, `BACKEND/server.js`, `BACKEND/database.sql`
+
+---
+
+## Setup, Database & CRUD Demo Sequence
+
+### 1. Setup Steps
+```powershell
+# Backend
+cd DBA-Webdev\BACKEND
+npm install
+# Configure .env with DB_HOST, DB_USER, DB_PASSWORD, DB_NAME=liblib_db, PORT=4000
+node server.js
+
+# Frontend (React)
+cd DBA-Webdev
+npm install
+npm run dev
+```
+
+### 2. Database Setup / Migration
+Run `DBA-Webdev/BACKEND/database.sql` in MySQL 8+ to create `liblib_db` and seed initial users, books, loans, and audit logs. Note that `POST /api/register` hashes passwords with `bcryptjs` and `POST /api/login` verifies them with `bcrypt.compare`.
+
+### 3. Books CRUD Demo Sequence
+1. **Login as Librarian/Admin**: `POST /api/login` returns `200` with a Bearer `token`.
+2. **List Books**: `GET /api/books` returns `200` with all books from MySQL.
+3. **Create Book**: `POST /api/books` (with `Authorization: Bearer <token>`) returns `201`.
+4. **Get Single Book**: `GET /api/books/:id` returns `200` (or `404` if missing).
+5. **Update Book**: `PUT /api/books/:id` (with `Authorization: Bearer <token>`) returns `200`.
+6. **Delete Book**: `DELETE /api/books/:id` returns `200` for unused books, or `409` if the book has active loans or loan history.

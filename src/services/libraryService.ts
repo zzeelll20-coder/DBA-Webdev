@@ -129,7 +129,8 @@ try {
 const listeners = new Set<() => void>();
 function emit() {
   try {
-    localStorage.setItem(REACT_STORAGE_KEY, JSON.stringify(state));
+    const sanitizedUsers = state.users.map(({ password: _pw, ...rest }) => rest);
+    localStorage.setItem(REACT_STORAGE_KEY, JSON.stringify({ ...state, users: sanitizedUsers }));
   } catch {
     // ignore storage errors
   }
@@ -270,13 +271,13 @@ export function loginWithCategory(
   }
 
   if (category === 'Admin') {
-    if (cleanEmail !== 'admin' || password !== 'admin321') {
-      const msg = recordFailedAttempt(attemptKey);
-      return { ok: false, error: `Invalid Admin credentials. ${msg}` };
-    }
     const adminUser = state.users.find((u) => u.role === 'Admin');
     if (!adminUser) {
       return { ok: false, error: 'Admin account not found.' };
+    }
+    if (!adminUser.password || password !== adminUser.password) {
+      const msg = recordFailedAttempt(attemptKey);
+      return { ok: false, error: `Invalid Admin credentials. ${msg}` };
     }
     loginAttempts.delete(attemptKey);
     state = { ...state, currentUserId: adminUser.id };
@@ -305,8 +306,7 @@ export function loginWithCategory(
     };
   }
 
-  const expectedPassword = (user as UserAccount & { password?: string }).password ?? 'password123';
-  if (password !== expectedPassword) {
+  if (!user.password || password !== user.password) {
     return { ok: false, error: recordFailedAttempt(attemptKey) };
   }
 

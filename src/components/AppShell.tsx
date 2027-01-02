@@ -92,6 +92,15 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
     setMobileOpen(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
+
   if (!currentUser) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
@@ -183,11 +192,20 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
         </aside>
 
         {/* Mobile Sidebar Dropdown Morph */}
+        {mobileOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+        )}
         <div
           className={`mobile-nav-morph fixed left-4 right-4 top-[76px] z-50 rounded-xl border shadow-2xl lg:hidden ${
             mobileOpen ? 'open' : ''
           }`}
           style={{ background: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
+          aria-hidden={!mobileOpen}
+          {...(!mobileOpen ? { inert: true } : {})}
         >
           <div className="p-2">{sidebarNav}</div>
         </div>

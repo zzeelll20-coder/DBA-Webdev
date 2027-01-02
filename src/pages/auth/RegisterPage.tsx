@@ -6,15 +6,13 @@ import { LiblibLogo } from '../../components/AppShell';
 import { Button, Card, InputField, NoticeBanner, SelectField } from '../../components/ui';
 
 export function RegisterPage() {
-  const { state, service } = useLibrary();
+  const { service } = useLibrary();
   const navigate = useNavigate();
-
-  const hasAdmin = state.users.some((u) => u.role === 'Admin');
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [accountType, setAccountType] = useState<'Student' | 'Librarian' | 'Donor' | 'Admin'>('Student');
+  const [accountType, setAccountType] = useState<'Student' | 'Donor'>('Student');
   const [identifier, setIdentifier] = useState('');
   const [error, setError] = useState('');
 
@@ -27,8 +25,9 @@ export function RegisterPage() {
     }
     try {
       await registerDbUser({ name, email, password, accountType, identifier });
-    } catch {
-      // Backend optional; in-memory state still updated
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not register account.');
+      return;
     }
     service.logout();
     navigate('/login', {
@@ -76,13 +75,11 @@ export function RegisterPage() {
               label="I am a"
               value={accountType}
               onChange={(e) =>
-                setAccountType(e.target.value as 'Student' | 'Librarian' | 'Donor' | 'Admin')
+                setAccountType(e.target.value as 'Student' | 'Donor')
               }
             >
               <option value="Student">Student</option>
-              <option value="Librarian">Librarian</option>
               <option value="Donor">Donor</option>
-              {!hasAdmin && <option value="Admin">Admin (sole administrator)</option>}
             </SelectField>
             <InputField
               label="ID number / organization"
