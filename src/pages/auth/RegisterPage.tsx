@@ -4,7 +4,6 @@ import { useLibrary } from '../../context/AppContext';
 import { registerDbUser } from '../../services/apiClient';
 import { LiblibLogo } from '../../components/AppShell';
 import { Button, Card, InputField, NoticeBanner, SelectField } from '../../components/ui';
-import { getHomeRouteForRole } from '../shared/AccessDeniedPage';
 
 export function RegisterPage() {
   const { state, service } = useLibrary();

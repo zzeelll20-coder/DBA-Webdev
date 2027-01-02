@@ -206,24 +206,25 @@
 
   function syncMusicFrame(reloadSrc) {
     const frame = document.getElementById('yt-music-frame');
+    if (!frame) return;
     const track = S.TRACKS.find((t) => t.id === state.musicTrackId) || S.TRACKS[0];
     const targetVol = state.musicPlaying ? state.musicVolume : 0;
+    const sendCmd = (func, args = []) => {
+      frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+    };
     if (reloadSrc) {
-      frame.src = `https://www.youtube.com/embed/${track.videoId}?enablejsapi=1&autoplay=1&start=${track.start}`;
+      const originParam = location.origin && location.origin !== 'null' ? `&origin=${encodeURIComponent(location.origin)}` : '';
+      frame.src = `https://www.youtube.com/embed/${track.videoId}?enablejsapi=1&autoplay=1&start=${track.start}${originParam}`;
       frame.onload = () => {
         frame.contentWindow?.postMessage(JSON.stringify({ event: 'listening' }), '*');
-        frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
-        frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [targetVol] }), '*');
+        sendCmd('playVideo');
+        sendCmd(state.musicPlaying ? 'unMute' : 'mute');
+        sendCmd('setVolume', [targetVol]);
       };
     } else {
-      frame.contentWindow?.postMessage(
-        JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
-        '*'
-      );
-      frame.contentWindow?.postMessage(
-        JSON.stringify({ event: 'command', func: 'setVolume', args: [targetVol] }),
-        '*'
-      );
+      sendCmd('playVideo');
+      sendCmd(state.musicPlaying ? 'unMute' : 'mute');
+      sendCmd('setVolume', [targetVol]);
     }
   }
 
@@ -1269,6 +1270,14 @@
       state.snowOn = !state.snowOn;
       snowBtn.textContent = state.snowOn ? 'Snow: On' : 'Snow: Off';
       initSnow();
+    };
+  }
+  const gooeyBtn = document.getElementById('gooey-fab-btn');
+  const gooeyWrap = document.getElementById('gooey-fab-wrap');
+  if (gooeyBtn && gooeyWrap) {
+    gooeyBtn.onclick = () => {
+      const isOpen = gooeyWrap.classList.toggle('open');
+      gooeyBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     };
   }
   const alertsBtnEl = document.getElementById('alerts-btn');

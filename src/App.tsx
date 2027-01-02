@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { LibraryProvider, useLibrary } from './context/AppContext';
 import { AppShell, RequireRole } from './components/AppShell';
-import { PersistentMusicPlayer } from './components/HolidayEffects';
+import { GooeyMediaWidget, PersistentMusicPlayer } from './components/HolidayEffects';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
@@ -57,6 +57,7 @@ export function App() {
   return (
     <LibraryProvider>
       <PersistentMusicPlayer />
+      <GooeyMediaWidget />
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<RootRedirect />} />

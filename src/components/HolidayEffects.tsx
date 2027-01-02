@@ -230,3 +230,42 @@ export function HolidayMusicButton() {
     </div>
   );
 }
+
+export function GooeyMediaWidget() {
+  const [open, setOpen] = useState(false);
+  const { snowEnabled, toggleSnow } = useLibrary();
+
+  return (
+    <div className="no-print fixed right-6 bottom-6 z-50 flex flex-col items-end gap-3">
+      <div
+        className={`flex flex-col gap-2.5 rounded-2xl border p-3.5 shadow-2xl transition-all duration-300 origin-bottom-right ${
+          open
+            ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 scale-75 translate-y-3 pointer-events-none'
+        }`}
+        style={{ background: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
+      >
+        <HolidayMusicButton />
+        <button
+          type="button"
+          onClick={toggleSnow}
+          className="px-2.5 py-1.5 rounded-lg text-sm font-medium text-[#a3a3a3] hover:text-white hover:bg-white/10 text-left cursor-pointer"
+        >
+          {snowEnabled ? 'Snow: On' : 'Snow: Off'}
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label="Toggle music and snow controls"
+        aria-expanded={open}
+        className={`w-[52px] h-[52px] rounded-full border border-white/15 text-white text-2xl font-semibold flex items-center justify-center cursor-pointer shadow-lg transition-transform duration-300 ${
+          open ? 'rotate-45' : 'hover:scale-105'
+        }`}
+        style={{ background: 'var(--accent-green)' }}
+      >
+        +
+      </button>
+    </div>
+  );
+}

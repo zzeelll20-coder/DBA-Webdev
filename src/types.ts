@@ -8,6 +8,7 @@ export interface UserAccount {
   id: string;
   name: string;
   email: string;
+  password?: string;
   phone: string;
   role: Role;
   status: AccountStatus;

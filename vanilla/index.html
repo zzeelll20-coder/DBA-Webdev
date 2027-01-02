@@ -52,15 +52,6 @@
         <nav id="top-nav-links" class="top-nav-links" aria-label="Primary navigation"></nav>
 
         <div id="account-menu" class="header-controls">
-          <div class="header-media-controls">
-            <button id="music-toggle-btn" type="button" class="subtle-ctrl-btn">Music</button>
-            <select id="music-select" aria-label="Choose Christmas song" class="subtle-ctrl-select"></select>
-            <div class="subtle-volume-wrap">
-              <span aria-hidden="true">Vol</span>
-              <input id="music-volume" type="range" min="0" max="100" step="5" value="45" aria-label="Music volume" />
-            </div>
-            <button id="snow-toggle-btn" type="button" class="subtle-ctrl-btn">Snow: Off</button>
-          </div>
           <a id="alerts-btn" href="#/notifications" class="nav-pill hidden">
             <i data-lucide="bell"></i>
             <span id="alerts-count">Alerts (0)</span>
@@ -110,6 +101,20 @@
         <div>library@liblib.edu</div>
       </div>
     </footer>
+
+    <!-- Gooey + Reveal Media & Snow Widget -->
+    <div id="gooey-fab-wrap" class="gooey-fab-wrap no-print">
+      <div id="gooey-fab-panel" class="gooey-fab-panel" aria-hidden="true">
+        <button id="music-toggle-btn" type="button" class="subtle-ctrl-btn">Pause</button>
+        <select id="music-select" aria-label="Choose Christmas song" class="subtle-ctrl-select"></select>
+        <div class="subtle-volume-wrap">
+          <span aria-hidden="true">Vol</span>
+          <input id="music-volume" type="range" min="0" max="100" step="5" value="45" aria-label="Music volume" />
+        </div>
+        <button id="snow-toggle-btn" type="button" class="subtle-ctrl-btn">Snow: Off</button>
+      </div>
+      <button id="gooey-fab-btn" type="button" class="gooey-fab-btn" aria-label="Toggle music and snow controls" aria-expanded="false">+</button>
+    </div>
 
     <script src="data.js"></script>
     <script src="app.js"></script>

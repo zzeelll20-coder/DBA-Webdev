@@ -2,205 +2,208 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLibrary } from '../../context/AppContext';
 import { LiblibLogo } from '../../components/AppShell';
-import { HolidayLightsBar, ReindeerSvg, SnowOverlay } from '../../components/HolidayDecor';
+import { HolidayLightsBar, SnowOverlay } from '../../components/HolidayDecor';
 import { ChristmasCursorTrail, HolidayMusicButton } from '../../components/HolidayEffects';
-import { Button, Card, InputField, NoticeBanner } from '../../components/ui';
 import { getHomeRouteForRole } from '../shared/AccessDeniedPage';
 
-const HOLIDAY_QUOTES = [
-  '“A room without books is like a body without a soul.” — Marcus Tullius Cicero',
-  'Fun fact: The tradition of giving books at Christmas (Jólabókaflóð) started in Iceland in 1944!',
-  '“Books are a uniquely portable magic.” — Stephen King',
-  '“Christmas isn’t a season. It’s a feeling.” — Edna Ferber',
-  '“Reading gives us someplace to go when we have to stay where we are.” — Mason Cooley',
-  'Fun fact: Jingle Bells was originally written for Thanksgiving, not Christmas!',
-];
+const BOOK_COVERS: Record<string, string> = {
+  'Database Systems': '/covers/database-systems.jpg',
+  'Noli Me Tangere': '/covers/noli-me-tangere.jpg',
+  'Intro to Algorithms': '/covers/intro-to-algorithms.jpg',
+  'Principles of Economics': '/covers/principles-of-economics.jpg',
+  Calculus: '/covers/calculus.jpg',
+  'Clean Code': '/covers/clean-code.jpg',
+};
 
 export function LoginPage() {
-  const { service, snowEnabled, toggleSnow, lightsMode, cycleLights } = useLibrary();
+  const { service, state, snowEnabled, toggleSnow } = useLibrary();
   const navigate = useNavigate();
   const location = useLocation();
   const registeredMessage = (location.state as { message?: string } | null)?.message || '';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [noseGlow, setNoseGlow] = useState(true);
-  const [treats, setTreats] = useState(0);
-  const [quote] = useState(
-    () => HOLIDAY_QUOTES[Math.floor(Math.random() * HOLIDAY_QUOTES.length)]
-  );
+  const [shakeKey, setShakeKey] = useState(0);
 
   const handleCategoryLogin = (category: 'Student' | 'Librarian' | 'Donor' | 'Admin') => {
     setError('');
     const res = service.loginWithCategory(email, password, category);
     if (!res.ok || !res.data) {
       setError(res.error || 'Login failed.');
+      setShakeKey((k) => k + 1);
       return;
     }
     navigate(getHomeRouteForRole(res.data.role));
   };
 
+  const showcaseBooks = state.books.slice(0, 4);
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-950 via-emerald-900 to-rose-950 flex flex-col">
+    <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg-page)', color: 'var(--text-primary)' }}>
       <SnowOverlay />
       <ChristmasCursorTrail />
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-emerald-950/90 text-white shadow-sm backdrop-blur-xs">
+      <header className="sticky top-0 z-30 border-b" style={{ background: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}>
         <HolidayLightsBar />
-        <div className="h-14 px-4 lg:px-6 flex items-center justify-between">
+        <div className="mx-auto max-w-[1440px] px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
           <LiblibLogo dark />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 rounded-full px-3 py-1 border border-white/10 bg-white/5">
             <HolidayMusicButton />
             <button
               type="button"
               onClick={toggleSnow}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer ${
-                snowEnabled
-                  ? 'border-sky-300/40 bg-sky-500/25 text-white hover:bg-sky-500/35'
-                  : 'border-white/20 bg-white/10 text-emerald-100 hover:bg-white/20'
-              }`}
+              className="px-2 py-1 text-sm text-[#a3a3a3] hover:text-white cursor-pointer"
             >
               {snowEnabled ? 'Snow: On' : 'Snow: Off'}
-            </button>
-            <button
-              type="button"
-              onClick={cycleLights}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer ${
-                lightsMode !== 'off'
-                  ? 'border-amber-300/40 bg-amber-500/25 text-amber-100 hover:bg-amber-500/35'
-                  : 'border-white/20 bg-white/10 text-emerald-100 hover:bg-white/20'
-              }`}
-            >
-              Lights: {lightsMode}
             </button>
           </div>
         </div>
       </header>
 
-      <div className="flex flex-1 items-center justify-center p-4 sm:p-6">
-        <div className="grid w-full max-w-4xl grid-cols-1 md:grid-cols-5 overflow-hidden rounded-2xl border border-emerald-200/80 bg-white shadow-lg">
-          {/* Festive Left Panel */}
-          <div className="md:col-span-2 bg-gradient-to-b from-emerald-900 via-emerald-800 to-rose-900 p-6 text-white flex flex-col justify-between gap-6">
-            <div className="space-y-3">
-              <span className="inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium text-emerald-50">
-                🎄 Happy Holidays
-              </span>
-              <h2 className="text-2xl font-semibold tracking-tight leading-snug">
-                Winter Reading &amp; Library Desk
-              </h2>
-              <p className="text-xs leading-relaxed text-emerald-100/90">
-                Borrow books, track 7-day due dates, donate titles for the holiday book drive, or manage circulation.
+      <main className="flex-1 mx-auto w-full max-w-[960px] px-6 py-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-7 items-start">
+          <div
+            key={shakeKey}
+            className={`rounded-xl border p-7 space-y-5 ${error ? 'shake-error' : ''}`}
+            style={{ background: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
+          >
+            <div>
+              <h1 className="text-4xl font-bold tracking-tight" style={{ fontFamily: 'var(--font-heading)' }}>
+                Sign in to Liblib
+              </h1>
+              <p className="mt-1 text-lg" style={{ color: 'var(--text-secondary)' }}>
+                Use your school or library account
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/15 bg-white/10 p-4 space-y-3 backdrop-blur-xs">
-              <div className="flex items-center gap-3">
-                <ReindeerSvg
-                  noseGlowing={noseGlow}
-                  onNoseClick={() => setNoseGlow((v) => !v)}
-                  size={60}
-                />
-                <div className="space-y-0.5">
-                  <div className="text-sm font-semibold">Meet Dasher</div>
-                  <div className="text-xs text-emerald-100/90">
-                    Tap Dasher’s nose to toggle glow!
-                  </div>
-                </div>
+            {registeredMessage && (
+              <div className="rounded-lg border border-emerald-700/50 bg-emerald-950/40 px-4 py-3 text-sm text-emerald-200">
+                {registeredMessage}
               </div>
-              <div className="flex items-center justify-between pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTreats((t) => t + 1);
-                    setNoseGlow(true);
-                  }}
-                  className="rounded-lg bg-white/20 hover:bg-white/30 px-2.5 py-1 text-xs font-medium text-white transition-colors cursor-pointer"
-                >
-                  🥕 Feed carrot
-                </button>
-                <span className="text-xs text-emerald-100 tabular-nums">{treats} fed</span>
+            )}
+            {error && (
+              <div className="rounded-lg border border-red-800/60 px-4 py-3 text-sm" style={{ background: 'var(--danger-bg)', color: 'var(--danger-red)' }}>
+                {error}
+              </div>
+            )}
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold mb-1.5" htmlFor="login-email">Email</label>
+                <input
+                  id="login-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="e.g. juan@school.edu"
+                  className="w-full min-h-[48px] rounded-lg border px-3.5 text-base"
+                  style={{ background: 'var(--bg-page)', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-1.5" htmlFor="login-pass">Password</label>
+                <input
+                  id="login-pass"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="w-full min-h-[48px] rounded-lg border px-3.5 text-base"
+                  style={{ background: 'var(--bg-page)', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
+                />
               </div>
             </div>
 
-            <div className="text-[11px] text-emerald-100/80">
-              Holiday Desk Hours: Mon–Sat · 8:00 AM – 6:00 PM
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => handleCategoryLogin('Student')}
+                className="min-h-[48px] rounded-lg px-4 text-sm font-semibold text-white cursor-pointer"
+                style={{ background: 'var(--accent-green)' }}
+              >
+                Log in as student
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCategoryLogin('Librarian')}
+                className="min-h-[48px] rounded-lg border px-4 text-sm font-semibold cursor-pointer"
+                style={{ background: 'var(--bg-muted)', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
+              >
+                Log in as librarian
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCategoryLogin('Donor')}
+                className="min-h-[48px] rounded-lg border px-4 text-sm font-semibold cursor-pointer"
+                style={{ background: 'var(--bg-muted)', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
+              >
+                Log in as donor
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between pt-3 border-t" style={{ borderColor: 'var(--border-color)' }}>
+              <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Administrator</span>
+              <button
+                type="button"
+                onClick={() => handleCategoryLogin('Admin')}
+                className="min-h-[44px] rounded-lg border px-4 text-sm font-semibold cursor-pointer"
+                style={{ background: 'var(--bg-muted)', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
+              >
+                Log in as admin
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between pt-3 border-t text-sm" style={{ borderColor: 'var(--border-color)' }}>
+              <Link to="/forgot-password" className="font-semibold" style={{ color: 'var(--accent-green)' }}>
+                Forgot password?
+              </Link>
+              <Link to="/register" className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                Create an account
+              </Link>
+            </div>
+
+            <div className="pt-3 border-t text-sm leading-relaxed" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
+              <strong style={{ color: 'var(--text-primary)' }}>Library desk &amp; hours</strong>
+              <br />
+              Mon–Sat · 8:00 AM – 6:00 PM · 7-day loans (max 3 active) · PHP 10/day overdue fine.
             </div>
           </div>
 
-          {/* Crisp White Login Form */}
-          <Card className="md:col-span-3 border-0 rounded-none p-6 sm:p-8 space-y-5 shadow-none">
-            <div>
-              <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-                Log in to Liblib
-              </h1>
-              <p className="mt-1 text-sm text-slate-500">Use your school account</p>
+          <div>
+            <h2 className="text-2xl font-bold mb-4" style={{ fontFamily: 'var(--font-heading)' }}>
+              Featured on the shelves
+            </h2>
+            <div className="grid grid-cols-2 gap-5">
+              {showcaseBooks.map((b) => {
+                const cover = BOOK_COVERS[b.title];
+                return (
+                  <div key={b.id} className="book-card-lg flex flex-col gap-2">
+                    <div
+                      className="book-cover-160 w-full max-w-[160px] aspect-[2/3] rounded-lg border overflow-hidden flex flex-col justify-between"
+                      style={{ background: 'var(--bg-muted)', borderColor: 'var(--border-color)', padding: cover ? 0 : '14px' }}
+                    >
+                      {cover ? (
+                        <img src={cover} alt={b.title} className="w-full h-full object-cover block" />
+                      ) : (
+                        <>
+                          <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>{b.category}</span>
+                          <div>
+                            <div className="font-bold text-base leading-snug">{b.title}</div>
+                            <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>{b.author}</div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                    <div className="font-semibold text-sm leading-snug">{b.title}</div>
+                    <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                      {b.availableCopies}/{b.totalCopies} available
+                    </span>
+                  </div>
+                );
+              })}
             </div>
-
-            {registeredMessage && <NoticeBanner tone="success">{registeredMessage}</NoticeBanner>}
-            {error && <NoticeBanner tone="error">{error}</NoticeBanner>}
-
-            <div className="space-y-3.5">
-              <InputField
-                label="Email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="e.g. juan@school.edu"
-              />
-              <InputField
-                label="Password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-              />
-            </div>
-
-            <div className="space-y-2.5 pt-1">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <Button variant="primary" onClick={() => handleCategoryLogin('Student')}>
-                  Log in as Student
-                </Button>
-                <Button variant="secondary" onClick={() => handleCategoryLogin('Librarian')}>
-                  Log in as Librarian
-                </Button>
-                <Button variant="secondary" onClick={() => handleCategoryLogin('Donor')}>
-                  Log in as Donor
-                </Button>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
-                <span className="text-xs text-slate-400">Administrator:</span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => handleCategoryLogin('Admin')}
-                >
-                  Log in as Admin
-                </Button>
-              </div>
-
-              <div className="flex items-center justify-between pt-1 text-sm">
-                <Link
-                  to="/forgot-password"
-                  className="font-medium text-emerald-700 hover:text-emerald-800"
-                >
-                  Forgot password?
-                </Link>
-                <Link
-                  to="/register"
-                  className="font-medium text-slate-700 hover:text-slate-900"
-                >
-                  Register
-                </Link>
-              </div>
-            </div>
-
-            <NoticeBanner tone="info">
-              {quote}
-            </NoticeBanner>
-          </Card>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

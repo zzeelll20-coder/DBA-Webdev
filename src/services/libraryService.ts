@@ -334,6 +334,7 @@ export function registerAccount(input: {
     id,
     name: input.name.trim(),
     email: input.email.trim(),
+    password: input.password,
     phone: '',
     role,
     status: 'Active',
